@@ -1,0 +1,1 @@
+{"name": "Cozy Planet", "short_name": "Cozy Planet", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#6fb4dc", "theme_color": "#6fb4dc", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
