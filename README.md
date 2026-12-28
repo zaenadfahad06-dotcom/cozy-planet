@@ -40,7 +40,7 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 
 ## Approximate or invented
 
-- Building heights are estimates, because the source has none. The campus blocks were traced from a 10 m satellite image. Their style follows the video on the college's website (used only as a reference, not copied into this project); which wall holds which windows, the ACM lettering (not the official logo), the courtyard, gardens and palms are our design.
+- Building heights are estimates, because the source has none. The campus blocks were traced from a 10 m satellite image. Their style follows photos of the campus and the video on the college's website (used only as a reference, not copied into this project). Which building stands where, the courtyard, gardens and palms are our arrangement, and the signs are redrawn with a simplified emblem.
 - Clouds near the poles and over northern Russia are continued from nearby, because the satellites have a gap there.
 - The rocket, its stand and all the sounds are original. Real space is silent.
 - The flight ends with the Sun behind you, so the Moon looks full whatever its phase from Earth.

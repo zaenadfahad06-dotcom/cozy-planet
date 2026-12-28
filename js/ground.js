@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { AIR_GLSL, air } from './atmosphere.js';
 import { FLIGHT } from './config.js';
 import { makeCampus, makePlants, leftEdge, rightEdge } from './campus.js';
-const CAMPUS = 10; // the first entries of buildings.json are ACM itself, modelled in campus.js
+const CAMPUS = 10, seg = new THREE.Line3(new THREE.Vector3(...FLIGHT.viewer, 0), new THREE.Vector3(62, -400, 0)), foot = new THREE.Vector3(), at0 = new THREE.Vector3();
+const inSight = (x, y, r) => seg.closestPointToPoint(at0.set(x, y, 0), true, foot).distanceTo(at0) < r; // keeps plants out of the first view of the ACM sign
+// The first CAMPUS entries of buildings.json are ACM itself, modelled in campus.js.
 export function makeGround(list) {
   const P = [], N = [], U = [], I = [], S = [];
   const add = (v, n, u, s) => { P.push(...v); N.push(...n); U.push(...u); S.push(...s); return P.length / 3 - 1; };
@@ -54,12 +56,12 @@ p = modelMatrix*p; p.xy -= uSunL.xy/max(uSunL.z, .06)*max(p.z, 0.); p.z = .04; g
     fragmentShader: `uniform float uK; void main(){ gl_FragColor = vec4(0., 0., 0., uK); }` });
   const shadow = new THREE.Mesh(g, shadowMat); shadow.frustumCulled = false; shadow.renderOrder = 1;
   const dress = st => { st.uniforms.uShade = shadowMat.uniforms.uShade; st.fragmentShader = st.fragmentShader.replace('#include <common>', 'uniform float uShade;\n#include <common>').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= uShade; reflectedLight.directSpecular *= uShade;'); }; // low sun is blocked by the buildings
-  const scene = new THREE.Scene(), trees = palms(shadowMat, dress), plants = makePlants(shadowMat, dress), campus = makeCampus(list.slice(0, CAMPUS), uniforms), campusShadow = new THREE.Mesh(campus.geometry, shadowMat);
+  const scene = new THREE.Scene(), trees = palms(shadowMat, dress), plants = makePlants(shadowMat, dress, inSight), campus = makeCampus(list.slice(0, CAMPUS), uniforms), campusShadow = new THREE.Mesh(campus.geometry, shadowMat);
   campusShadow.frustumCulled = false; campusShadow.renderOrder = 1; const all = [campus.floor, shadow, campusShadow, mesh, campus.mesh, ...campus.letters, ...trees, ...plants]; scene.add(...all);
   // Shadows that fall on the walls: one depth picture from the Sun, redone only when the Sun moves.
   const rt = new THREE.WebGLRenderTarget(2048, 2048, { depthTexture: new THREE.DepthTexture(2048, 2048, THREE.UnsignedIntType) }), eye = new THREE.OrthographicCamera(-190, 190, 190, -190, 1, 900), flat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }), last = new THREE.Vector3(); eye.up.set(0, 0, 1);
   for (const m of [campus.mesh, trees[0], trees[1], plants[0]]) m.layers.enable(1); eye.layers.set(1); uniforms.uSh.value = rt.depthTexture;
-  function sunShadow(r, sun) { uniforms.uShOn.value = sun.z > .015 ? 1 : 0; if (!uniforms.uShOn.value || sun.distanceTo(last) < 1e-4) return; last.copy(sun);
+  function sunShadow(r, sun) { campus.nightSigns(1 - THREE.MathUtils.smoothstep(sun.z, -.16, -.02)); uniforms.uShOn.value = sun.z > .015 ? 1 : 0; if (!uniforms.uShOn.value || sun.distanceTo(last) < 1e-4) return; last.copy(sun);
     eye.position.set(-15, -370, 0).addScaledVector(sun, 450); eye.lookAt(-15, -370, 0); eye.updateMatrixWorld(); uniforms.uShM.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse); scene.overrideMaterial = flat; r.setRenderTarget(rt); r.clear(); r.render(scene, eye); r.setRenderTarget(null); scene.overrideMaterial = null; }
   return { scene, uniforms, shadowMat, sunShadow, setVisible(v) { for (const o of all) o.visible = v; } };
 }
@@ -67,13 +69,13 @@ p = modelMatrix*p; p.xy -= uSunL.xy/max(uSunL.z, .06)*max(p.z, 0.); p.z = .04; g
 // Date palms in the courtyard (placed by eye, for scale and shade).
 function palms(shadowMat, dress) {
   let k = 11; const r = () => (k = (k * 16807) % 2147483647) / 2147483647, at = [];
-  const [vx, vy] = FLIGHT.viewer, [rx, ry] = FLIGHT.rocket, sign = (x, y) => (x > -30 ? [-299, -385.5, -467.6] : [-278, -358, -443]).some(c => y > c + 1 && y < c + 32), put = (x, y) => { if (!(sign(x, y) && y > -480) && Math.hypot(x - vx, y - vy) > 15 && Math.hypot(x - rx, y - ry) > 36 && Math.abs(Math.atan2(x - vx, y - vy) - Math.atan2(rx - vx, ry - vy)) > .1) at.push([x, y]); };
-  const seg = new THREE.Line3(new THREE.Vector3(vx, vy, 0), new THREE.Vector3(66, -367, 0)), hit = new THREE.Vector3(), plant = (x, y) => { const p = new THREE.Vector3(x, y, 0); if (seg.closestPointToPoint(p, true, hit).distanceTo(p) > 6) put(x, y); }; // keep the nearest ACM sign in sight
+  const [vx, vy] = FLIGHT.viewer, [rx, ry] = FLIGHT.rocket, sign = (x, y) => x > -30 ? [-299, -385.5, -467.6].some(c => y < c - 1 && y > c - 32) : [-278, -358, -443].some(c => y > c + 1 && y < c + 32), put = (x, y) => { if (!sign(x, y) && Math.hypot(x - vx, y - vy) > 15 && Math.hypot(x - rx, y - ry) > 36 && Math.abs(Math.atan2(x - vx, y - vy) - Math.atan2(rx - vx, ry - vy)) > .1) at.push([x, y]); };
+  const plant = (x, y) => { if (!inSight(x, y, 6)) put(x, y); };
   for (let y = -488; y < -110; y += 13.5) { plant(rightEdge(y) - 18 + r() * 2, y + r() * 3); put(leftEdge(y) + 18 + r() * 2, y + r() * 3); }
   for (let i = 0; i < 9; i++) put(-78 + i * 18 + r() * 5, -84 - r() * 6);
   const pos = [], nor = [], uv = [], idx = [], tp = [], ti = [];
   at.forEach(([x, y]) => { const big = .78 + r() * .42, tilt = .25 * (r() - .3), h = 6 + r() * 4.5, lx = (r() - .5) * .8, ly = (r() - .5) * .8, n0 = tp.length / 3;
-    for (let j = 0; j <= 10; j++) for (let i = 0; i <= 9; i++) { const t = j / 10, a = i / 9 * 6.283, R = (.24 - .06 * t) * (1 + .13 * (j % 2)); tp.push(x + lx * t * t + Math.cos(a) * R, y + ly * t * t + Math.sin(a) * R, h * t); if (i < 9 && j < 10) { const q = n0 + j * 10 + i; ti.push(q, q + 1, q + 11, q, q + 11, q + 10); } }
+    for (let j = 0; j <= 10; j++) for (let i = 0; i <= 9; i++) { const t = j / 10, a = i / 9 * 6.283, R = (.31 - .08 * t) * (1 + .13 * (j % 2)); tp.push(x + lx * t * t + Math.cos(a) * R, y + ly * t * t + Math.sin(a) * R, h * t); if (i < 9 && j < 10) { const q = n0 + j * 10 + i; ti.push(q, q + 1, q + 11, q, q + 11, q + 10); } }
     const N = 64; for (let f = 0; f < N; f++) { const az = f * 2.39996 + r() * .3, el = 1.4 - (1.95 + tilt) * (f / N) + r() * .15, len = (3.3 + r() * .9) * big, c = Math.cos(az), s = Math.sin(az); let d = 0, z = 0;
       const o = pos.length / 3, S = 7; for (let j = 0; j <= S; j++) { const t = j / S, e = el - t * t * 1.5; if (j) { d += Math.cos(e) * len / S; z += Math.sin(e) * len / S; } const w = .40 * Math.pow(Math.sin(Math.PI * Math.min(1, t * .86 + .12)), .6), X = x + lx + c * d, Y = y + ly + s * d;
         for (const g of [-1, 0, 1]) { pos.push(X - s * w * g, Y + c * w * g, h + z - Math.abs(g) * w * .55); nor.push(c * -Math.sin(e) * .4 - s * g * .5, s * -Math.sin(e) * .4 + c * g * .5, .8); uv.push(g, t); }

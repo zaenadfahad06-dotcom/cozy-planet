@@ -45,7 +45,7 @@ export function makeRoute(sky) {
     // On the ground: rocket in view. Climbing: slightly down, to watch the horizon. Then turn to Earth, then to the Moon.
     const pitch = L(L(.13, -.02, S(s, 9, 22)), -.30, S(s, 26, 44)), qm = () => look(o.pos, sky.moon, Z);
     let near = 0, aim = 0; if (s <= T0) { const g = glide(s); near = THREE.MathUtils.smootherstep(g, 0, .35) * (1 - THREE.MathUtils.smootherstep(g, .55, 1)); aim = Math.atan2(rocketAlt(s) + 52 - camAlt(s), Math.hypot(o.local.x - rx, o.local.y - ry, 12)); }
-    o.yaw = .236 * near; o.pitch = L(pitch, aim, near) * (1 - S(s, 48, 70)); // kept apart from quat, so turning your head keeps the horizon level
+    const wide = globalThis.innerWidth > globalThis.innerHeight ? 1 : 0; o.yaw = .236 * near - wide * FLIGHT.heading * Math.PI / 180 * (1 - S(s, 1, 9)); o.pitch = L(pitch, aim, near) * (1 - S(s, 48, 70)); // kept apart from quat, so turning your head keeps the horizon level
     if (s <= T0) o.quat.copy(qLevel(0, o.yaw)); else if (s < 97) o.quat.copy(down(s, roll * S(s, 62, 97))); else if (!turn) o.quat.identity(); else if (s < 118) o.quat.copy(turn[0]).slerp(turn[1], S(s, 97, 118)); else o.quat.copy(qm()); // fixed ends: the turn can never flip over
     return o;
   }

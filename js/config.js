@@ -7,7 +7,8 @@ export const SPEEDS = [0.25, 0.5, 1, 2, 4];
 export const SPEED_EASE = 1.6;               // higher = speed changes settle faster
 
 export const FLIGHT = {                      // positions in metres east / north of ACM
-  viewer: [30, -432], rocket: [-32, -245],
+  viewer: [24, -462], rocket: [-32, -245],
+  heading: 12,                               // degrees east of north that you face at the start (wide screens)
   liftOff: 3.2, climb: 5,                    // seconds before lift-off; seconds for the climb to grow e-fold
   glide: [30, 44.2],                         // seconds: you drift up to the rocket and over its nose
   fade: [78, 95],                            // altitudes (km): it dissolves only once it is below you
