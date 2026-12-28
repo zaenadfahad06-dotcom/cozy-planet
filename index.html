@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earth to Andromeda</title>
+<meta name="claude:search" content="An interactive 3D flight through space with real sky positions. The visitor starts on the ground in Kuwait, launches by rocket through the blue atmosphere, sees Earth from space and flies to the Moon. Drag to look around, change speed, tap Earth or the Moon for facts. Photorealistic space simulator, planetarium.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","astronomy-engine":"./vendor/astronomy.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="View of space. Drag to look around, tap Earth or the Moon for facts."></canvas>
+
+<header><p id="num"></p><h1 id="stage">Getting ready</h1><p><span id="distance">0 km</span> from Earth</p></header>
+<button id="sound" aria-pressed="true" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg><span id="soundText">Sound on</span></button>
+<p id="note" class="off" role="status"></p>
+
+<div id="groundbar" class="bar">
+  <label class="time"><span><b id="clock">12:00 pm</b> in Kuwait today</span><input id="time" type="range" min="0" max="23.75" step="0.25" value="12" aria-label="Time of day in Kuwait"></label>
+  <button id="air">Remove atmosphere</button>
+  <button id="launch">Launch</button>
+</div>
+<div id="flightbar" class="bar off">
+  <button id="back" class="off">Back to route</button>
+  <div class="speed" role="group" aria-label="Speed">
+    <button id="slower" aria-label="Slower"><svg viewBox="0 0 24 24"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
+    <button id="pause" aria-label="Stop"><svg viewBox="0 0 24 24"><path class="p1" d="M8.5 6v12M15.5 6v12"/><path class="p2" d="M8.5 5.5v13l10-6.5z"/></svg></button>
+    <button id="faster" aria-label="Faster"><svg viewBox="0 0 24 24"><path d="M12 6l6 6-6 6M5 6l6 6-6 6"/></svg></button>
+    <output id="rate">1×</output>
+  </div>
+  <button id="fly" class="off">Fly this way</button>
+</div>
+<div id="end" class="off"><p>You have reached the Moon. This first sample ends here.</p><button id="again">Start again</button></div>
+
+<section id="card" aria-live="polite" inert>
+  <button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 data-f="name"></h2><p class="type" data-f="type"></p>
+  <p class="where"><span data-f="distance"></span><span data-f="light"></span></p>
+  <div class="cols"><ul></ul><div><h3>How do we know?</h3><p data-f="how"></p></div></div>
+  <details><summary>Image source</summary><p data-f="source"></p><p data-f="note"></p></details>
+</section>
+
+<div id="loading"><p id="msg">Preparing the sky over Kuwait</p><div class="track"><i id="bar"></i></div></div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
