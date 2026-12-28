@@ -49,16 +49,26 @@ export function makeCampus(blocks, uniforms) {
     bays(f, u, w, nf, H) { const s = (w - 9.6) / 2, hs = []; for (let k = 0; k < nf; k++) { const z = k ? GF + (k - 1) * FH + 1.1 : .9; hs.push(win(u + s + 2.5, 3, z, k ? 1.75 : 2.4, 3, k ? 1 : 2), win(u + s + 6.2, 2.9, z, k ? 1.75 : 2.4, 3, k ? 1 : 2)); } f.wall(u, u + w, 0, H, 0, M.white, hs);
       const t = GF + (nf - 2) * FH + .2; f.box(u + s + .2, u + s + 2, 0, t, 0, .5, M.taupe); f.box(u + s + .1, u + s + 2.1, t, t + .22, 0, .66, M.white); f.box(u + s + .2, u + s + 2, t + .22, t + 1.3, 0, .5, M.white); f.box(u + s + 5.6, u + s + 6.1, 0, H - 1.6, 0, .22, M.white); },
     stair(f, u, w, nf, H) { const HT = H + 2.4, c = u + w / 2, hs = []; for (let k = 0; k < nf; k++) hs.push({ u0: c - .6, u1: c + .6, z0: 2.6 + k * FH, z1: 4 + k * FH, c: 1, rec: .2 }); f.wall(u, u + w, 0, HT, .8, M.white, hs); f.rim(u, u + w, 0, HT, -5, .8, M.white, false); f.front(u, u + w, H - 1, HT, -5, M.white); const t = GF + FH * .7; f.box(u - .05, c - .9, 0, t, .8, .95, M.taupe); f.box(c + .9, u + w + .05, 0, t, .8, .95, M.taupe); f.box(u - .15, u + w + .15, HT - .9, HT - .7, .8, 1.05, M.white); f.box(u - .2, u + w + .2, HT, HT + .16, -5, 1.1, M.white); },
-    board(f, u, w, nf, H, p) { const D = 1.4, a = u + .3, b = u + w - .3; f.wall(u, u + w, 0, H, 0, M.white); f.box(a, b, 0, H + .5, 0, D, M.taupe); f.box(a - .1, b + .1, H + .5, H + .68, -.1, D + .15, M.taupe); f.box(a + 1.9, b - 1.9, 1.7, H - .9, D, D + .28, M.white); boards.push({ ...p, u: (a + b) / 2, z: (H + .8) / 2, d: D + .32, w: b - a - 5, h: H - 4 }); },
+    board(f, u, w, nf, H, p) { const D = 1.4, a = u + .3, b = u + w - .3; f.wall(u, u + w, 0, H, 0, M.white); f.box(a, b, 0, H + .5, 0, D, M.taupe); f.box(a - .1, b + .1, H + .5, H + .68, -.1, D + .15, M.taupe); const m = (a + b) / 2, hh = H - 3.6, ww = hh * .727; f.box(m - ww / 2 - .8, m + ww / 2 + .8, 1.5, H - .5, D, D + .28, M.white); boards.push({ ...p, u: m, z: (H + 1) / 2, d: D + .32, w: ww, h: hh }); },
+    admin(f, u, w, nf, H, p, k) { const D = 1.6, a = u + .4, b = u + w - .4, m = (a + b) / 2, zc = H - 3.1, top = H + 1.1, hs = [{ u0: m - 3, u1: m + 3, z0: .15, z1: zc - 1, c: 4, r: 7, rec: .9 }]; for (let q = 0; q < nf; q++) { const z = q ? GF + (q - 1) * FH + .9 : 1; if (z + 1.8 < zc) hs.push({ u0: a + 2.3, u1: m - 5.3, z0: z, z1: z + 1.8, c: 2 }, { u0: m + 5.3, u1: b - 2.3, z0: z, z1: z + 1.8, c: 2 }); }
+      f.wall(u, u + w, 0, H, 0, M.white); f.rim(a, b, 0, top, 0, D, M.white, false); f.wall(a, b, 0, top, D, M.white, hs); f.front(a, b, H, top, -.2, M.white); for (const x of [a, m - 5, m + 3.2, b - 1.9]) { f.box(x, x + 1.8, 0, zc, D, D + .5, M.taupe); f.box(x - .1, x + 1.9, zc, zc + .22, D, D + .66, M.white); }
+      f.box(a - .1, b + .1, top, top + .16, 0, D + .25, M.white); f.box(a - .05, b + .05, top - .5, top - .34, D, D + .18, M.white); f.box(m - 3, m + 3, 3.2, 3.4, D, D + 2.4, M.metal); signs.push({ ...p, u: m, z: (zc + top) / 2 - .1, d: D + .06, k }); },
   };
-  const WIDTH = { strips: 9.6, boxed: 13.4, entrance: 14, sign: 17, bays: 9.6, stair: 6, board: 13 };
+  const WIDTH = { strips: 9.6, boxed: 13.4, entrance: 14, sign: 17, bays: 9.6, stair: 6, board: 15, admin: 20 };
   const yard = (x, y) => y > -505 && y < -55 && x > leftEdge(y) + 4 && x < rightEdge(y) - 4;
-  blocks.forEach((b, k) => { let pts = []; for (let i = 1; i < b.length; i += 2) pts.push(new THREE.Vector2(b[i], b[i + 1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+  // One building of each kind, by its number in buildings.json. Leave a number out and a garden takes its place.
+  const STYLE = {
+    0: { long: ['stair', 'strips', 'strips', 'stair'], fill: 'strips' },                                              // plain white building at the back
+    4: { front: ['bays', 'board', 'bays', 'bays', 'bays'], long: ['bays', 'bays'], fill: 'bays' },                     // billboard building
+    6: { front: ['stair', 'bays', 'admin', 'bays', 'bays'], long: ['bays', 'stair'], fill: 'bays' },                   // Administration
+    7: { front: ['boxed', 'entrance', 'strips', 'sign'], long: ['strips', 'bays'], fill: 'bays' },                     // the one with the ACM sign
+  };
+  blocks.forEach((b, k) => { if (!STYLE[k]) return; let pts = []; for (let i = 1; i < b.length; i += 2) pts.push(new THREE.Vector2(b[i], b[i + 1])); if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
     const nf = Math.max(2, Math.round((b[0] - PAR - GF) / FH) + 1), H = GF + (nf - 1) * FH + PAR, box = new THREE.Box2().setFromPoints(pts), mid = box.getCenter(new THREE.Vector2());
-    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = p.distanceTo(q), dir = [(q.x - p.x) / L, (q.y - p.y) / L], n = [dir[1], -dir[0]], f = face([p.x, p.y], dir, n), front = nf > 2 && L > 45 && yard((p.x + q.x) / 2 + n[0] * 14, (p.y + q.y) / 2 + n[1] * 14);
-      const flex = t => t === 'strips' || t === 'bays'; let list = L > 100 ? ['board', 'bays', 'bays', 'bays', 'boxed', 'entrance', 'bays', 'bays', 'stair'] : L > 45 ? ['strips', 'boxed', 'entrance', 'strips'] : L > 26 ? ['strips', 'boxed'] : L > 9.6 ? ['strips'] : [];
-      if (front) list = L > 100 ? ['strips', 'boxed', 'strips', 'sign', 'entrance', 'strips', 'boxed', 'strips'] : ['boxed', 'entrance', 'strips', 'sign']; const len = l => l.reduce((s, t) => s + WIDTH[t], 0);
-      while (list.length && len(list) > L) { const j = Math.max(list.lastIndexOf('strips'), list.lastIndexOf('bays')); list.splice(j < 0 ? list.length - 1 : j, 1); } while (list.length && L - len(list) > 9.6 && !front) list.splice(1, 0, L > 100 ? 'bays' : 'strips');
+    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], L = p.distanceTo(q), dir = [(q.x - p.x) / L, (q.y - p.y) / L], n = [dir[1], -dir[0]], f = face([p.x, p.y], dir, n);
+      const flex = t => t === 'strips' || t === 'bays', style = STYLE[k], len = l => l.reduce((s, t) => s + WIDTH[t], 0), front = !!style.front && L > 45 && L < 100 && yard((p.x + q.x) / 2 + n[0] * 14, (p.y + q.y) / 2 + n[1] * 14);
+      let list = [...(front ? style.front : L > 100 ? style.long : L > 9.6 ? [style.fill] : [])];
+      while (list.length && len(list) > L) { const j = Math.max(list.lastIndexOf('strips'), list.lastIndexOf('bays')); list.splice(j < 0 ? list.length - 1 : j, 1); } while (list.length && L - len(list) > 9.6 && !front) list.splice(1, 0, style.fill);
       const strips = list.filter(flex).length, extra = L - len(list), pad = strips ? 0 : extra / 2; let u = pad; if (!list.length) f.wall(0, L, 0, H, 0, M.white); else if (pad) { f.wall(0, pad, 0, H, 0, M.white); f.wall(L - pad, L, 0, H, 0, M.white); }
       list.forEach(t => { const w = WIDTH[t] + (flex(t) ? extra / strips : 0); modules[t](f, u, w, nf, H, { p: [p.x, p.y], dir, n }, k); u += w; });
       f.box(0, L, H - .62, H - .44, 0, .13, M.white);
@@ -95,13 +105,13 @@ void main(){ int m = int(vM.x + .5); float d = length(vW); vec3 v = vW/d, n = vN
   ${END} outColor = vec4(c*T + L, 1.); }` })); mesh.frustumCulled = false; mesh.renderOrder = 2;
 
   // Courtyard floor: pavers, lawns, a brick road and the concrete launch pad (our own layout)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(300, 470).translate(-25, -285, 0), new THREE.ShaderMaterial({ uniforms, glslVersion: THREE.GLSL3, transparent: true, depthWrite: false,
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(450, 440).translate(-30, -295, 0), new THREE.ShaderMaterial({ uniforms, glslVersion: THREE.GLSL3, transparent: true, depthWrite: false,
     vertexShader: `out vec3 vW, vP; void main(){ vP = position; vW = position - cameraPosition; gl_Position = projectionMatrix*viewMatrix*vec4(position, 1.); }`,
     fragmentShader: AIR_GLSL + `in vec3 vW, vP; out vec4 outColor; uniform vec3 uSunL; uniform mat3 uEnu;\n` + NOISE + `
 float seg(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d*clamp(dot(p - a, d)/dot(d, d), 0., 1.)); }
 float box(vec2 p, vec2 c, vec2 h){ vec2 q = abs(p - c) - h; return max(q.x, q.y); }
 void main(){ vec2 p = vP.xy; float d = length(vW); vec3 v = vW/d; vec2 a = fwidth(p); float w = max(a.x, a.y), eR = 68.5 - .0875*(p.y + 385.) - p.x, eL = p.x + 115. + .135*(p.y + 358.);
-  float edge = smoothstep(-3., 1., min(eR, eL + 0.))*smoothstep(-503., -495., p.y)*smoothstep(-84., -92., p.y); if (edge <= 0.) discard;
+  float edge = smoothstep(225., 215., abs(p.x + 30.))*smoothstep(-503., -495., p.y)*smoothstep(-84., -92., p.y); if (edge <= 0.) discard;
   ${LIGHT}
   float macro = .88 + .22*n2(p*.09)*n2(p*.31 + 7.), fine = .93 + .14*n2(p*23.)*smoothstep(.05, .01, w);
   vec2 c = vec2(p.x/.22 + .5*mod(floor(p.y/.11), 2.) + .06*sin(p.y*57.), p.y/.11), id = floor(c), f = abs(fract(c) - .5); float j = smoothstep(.47 - w*1.2, .485, max(f.x - .01, f.y))*smoothstep(.12, .03, w);
@@ -112,7 +122,7 @@ void main(){ vec2 p = vP.xy; float d = length(vW); vec3 v = vW/d; vec2 a = fwidt
   vec3 brick = mix(vec3(.175,.082,.064), vec3(.245,.128,.100), h1(id.x*3. + id.y*9.))*macro*fine*(1. - .26*j)*(.85 + .3*n2(p*.8)); alb = mix(alb, brick, smoothstep(w, -w, road)); alb = mix(alb, vec3(.42,.40,.36)*macro, smoothstep(w + .02, 0., abs(road - .12) - .12));
   float rp = length(p - vec2(${FLIGHT.rocket.map(x => x.toFixed(1)).join(',')})); float con = smoothstep(w, -w, rp - 24.); vec2 sl = abs(fract(p/6.) - .5); alb = mix(alb, vec3(.40,.385,.36)*macro*fine*(1. - .3*smoothstep(.495 - w*.2, .5, max(sl.x, sl.y)))*(1. - .55*exp(-rp*rp/90.)), con);
   float ring = smoothstep(w + .12, w, abs(rp - 23.)); alb = mix(alb, vec3(.62,.50,.12), ring*.8);
-  float e = min(eR, eL), yy = p.y + (eR < eL ? .0 : -22.), row = abs(mod(yy + 385. + 41., 82.) - 41.); float lawn = max(max(10.5 - e, e - 25.), row - 27.); lawn = max(lawn, 30. - rp);
+  float e = min(eR, eL), yy = p.y + (eR < eL ? .0 : -22.), row = abs(mod(yy + 385. + 41., 82.) - 41.); float lawn = max(max(10.5 - e, e - 25.), row - 27.); lawn = min(lawn, e - 2.); lawn = max(max(lawn, 30. - rp), -road);      // gardens where no building stands
   float kerb = smoothstep(w + .02, 0., abs(lawn - .1) - .1); alb = mix(alb, vec3(.5,.48,.44), kerb); float gr = smoothstep(w, -w, lawn);
   float blade = n2(p*vec2(31., 17.))*.6 + n2(p*vec2(67., 53.))*.4; vec3 grass = mix(vec3(.060,.080,.028), vec3(.150,.165,.070), mix(.5, blade, smoothstep(.08, .01, w)))*(.75 + .5*n2(p*.4)); alb = mix(alb, grass, gr);
   vec3 col = alb/PI*(S*max(up, 0.) + skyL); col = col*uSunE + alb*(.004 + dark*vec3(.13,.09,.05)*.5);

@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { AIR_GLSL, air } from './atmosphere.js';
 import { FLIGHT } from './config.js';
 import { makeCampus, makePlants, leftEdge, rightEdge } from './campus.js';
-const CAMPUS = 10, seg = new THREE.Line3(new THREE.Vector3(...FLIGHT.viewer, 0), new THREE.Vector3(62, -400, 0)), foot = new THREE.Vector3(), at0 = new THREE.Vector3();
-const inSight = (x, y, r) => seg.closestPointToPoint(at0.set(x, y, 0), true, foot).distanceTo(at0) < r; // keeps plants out of the first view of the ACM sign
+const CAMPUS = 10, eye = new THREE.Vector3(...FLIGHT.viewer, 0), foot = new THREE.Vector3(), at0 = new THREE.Vector3();
+const sights = [[62, -400], [52, -297], [64, -297], [-111, -363], [-111, -374]].map(p => new THREE.Line3(eye, new THREE.Vector3(...p, 0))); // from where you stand to the signs: ACM, Administration, billboard
+const inSight = (x, y, r) => sights.some(l => l.closestPointToPoint(at0.set(x, y, 0), true, foot).distanceTo(at0) < r); // keeps plants out of those views
 // The first CAMPUS entries of buildings.json are ACM itself, modelled in campus.js.
 export function makeGround(list) {
   const P = [], N = [], U = [], I = [], S = [];
@@ -69,9 +70,10 @@ p = modelMatrix*p; p.xy -= uSunL.xy/max(uSunL.z, .06)*max(p.z, 0.); p.z = .04; g
 // Date palms in the courtyard (placed by eye, for scale and shade).
 function palms(shadowMat, dress) {
   let k = 11; const r = () => (k = (k * 16807) % 2147483647) / 2147483647, at = [];
-  const [vx, vy] = FLIGHT.viewer, [rx, ry] = FLIGHT.rocket, sign = (x, y) => x > -30 ? [-299, -385.5, -467.6].some(c => y < c - 1 && y > c - 32) : [-278, -358, -443].some(c => y > c + 1 && y < c + 32), put = (x, y) => { if (!sign(x, y) && Math.hypot(x - vx, y - vy) > 15 && Math.hypot(x - rx, y - ry) > 36 && Math.abs(Math.atan2(x - vx, y - vy) - Math.atan2(rx - vx, ry - vy)) > .1) at.push([x, y]); };
-  const plant = (x, y) => { if (!inSight(x, y, 6)) put(x, y); };
-  for (let y = -488; y < -110; y += 13.5) { plant(rightEdge(y) - 18 + r() * 2, y + r() * 3); put(leftEdge(y) + 18 + r() * 2, y + r() * 3); }
+  const [vx, vy] = FLIGHT.viewer, [rx, ry] = FLIGHT.rocket, sign = (x, y) => x > -30 ? [-385.5].some(c => y < c - 1 && y > c - 32) : y > -362 && y < -330, put = (x, y) => { if (!sign(x, y) && Math.hypot(x - vx, y - vy) > 15 && Math.hypot(x - rx, y - ry) > 36 && Math.abs(Math.atan2(x - vx, y - vy) - Math.atan2(rx - vx, ry - vy)) > .1) at.push([x, y]); };
+  const plant = (x, y) => { if (!inSight(x, y, 5)) put(x, y); };
+  for (let y = -488; y < -110; y += 13.5) { plant(rightEdge(y) - 18 + r() * 2, y + r() * 3); plant(leftEdge(y) + 18 + r() * 2, y + r() * 3); }
+  for (const [x0, x1, y0, y1, n] of [[84, 178, -488, -440, 11], [-220, -124, -488, -418, 13], [-225, -132, -318, -120, 17], [82, 150, -240, -110, 10]]) for (let i = 0; i < n; i++) put(x0 + (x1 - x0) * ((i * .618) % 1) + r() * 4, y0 + (y1 - y0) * (i + .5) / n + r() * 4); // gardens
   for (let i = 0; i < 9; i++) put(-78 + i * 18 + r() * 5, -84 - r() * 6);
   const pos = [], nor = [], uv = [], idx = [], tp = [], ti = [];
   at.forEach(([x, y]) => { const big = .78 + r() * .42, tilt = .25 * (r() - .3), h = 6 + r() * 4.5, lx = (r() - .5) * .8, ly = (r() - .5) * .8, n0 = tp.length / 3;
