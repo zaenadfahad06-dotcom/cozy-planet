@@ -7,7 +7,7 @@ export function makeEarth(tex) {
   const uniforms = { ...air,
     uCam: { value: new THREE.Matrix3() }, uEnu: { value: new THREE.Matrix3() }, uTan: { value: new THREE.Vector2() }, uLocal: { value: new THREE.Vector2() },
     uDay: { value: tex.earth_day }, uNight: { value: tex.earth_night }, uCloud: { value: tex.earth_clouds },
-    uReg: { value: tex.kuwait_region }, uArea: { value: tex.kuwait_area }, uCity: { value: tex.kuwait_city },
+    uReg: { value: tex.kuwait_region }, uWide: { value: tex.kuwait_wide }, uArea: { value: tex.kuwait_area }, uCity: { value: tex.kuwait_city },
     uHome: { value: new THREE.Vector2(PLACE.lon * D, PLACE.lat * D) }, uPix: { value: .001 }, uPad: { value: new THREE.Vector3(...FLIGHT.rocket, 0) },
   };
   const material = new THREE.ShaderMaterial({ uniforms, glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false,
@@ -17,7 +17,7 @@ export function makeEarth(tex) {
     fragmentShader: AIR_GLSL + /* glsl */`
 in vec2 vP; out vec4 outColor;
 uniform mat3 uCam, uEnu; uniform vec2 uTan, uLocal, uHome; uniform vec3 uPad; uniform float uPix;
-uniform sampler2D uDay, uNight, uCloud, uReg, uArea, uCity;
+uniform sampler2D uDay, uNight, uCloud, uReg, uWide, uArea, uCity;
 float h21(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
   return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + 1.), f.x), f.y); }
@@ -31,12 +31,13 @@ void main() {
   vec2 uv = vec2(ll.x/(2.*PI) + .5, ll.y/PI + .5), dx = dFdx(uv), dy = dFdy(uv);
   dx.x -= floor(dx.x + .5); dy.x -= floor(dy.x + .5);
   vec2 off = (ll - uHome)/${D}; off.x -= 360.*floor(off.x/360. + .5);
-  vec2 qR = off/10., qA = off/.4, qC = off/.06; vec2 gd = vec2(360., 180.);
+  vec2 qR = off/10., qW = off/2.6, qA = off/.4, qC = off/.06; vec2 gd = vec2(360., 180.);
   vec3 col = vec3(0.); vec3 T = vec3(1.);
   if (hit) {
     vec3 alb = textureGrad(uDay, uv, dx, dy).rgb;
-    float wR = box(qR), wA = box(qA), wC = box(qC);
+    float wR = box(qR), wW = box(qW), wA = box(qA), wC = box(qC);
     if (wR > 0.) alb = mix(alb, textureGrad(uReg, qR*.5 + .5, dx*gd/20., dy*gd/20.).rgb, wR);
+    if (wW > 0.) { vec3 a = textureGrad(uWide, qW*.5 + .5, dx*gd/5.2, dy*gd/5.2).rgb; alb = mix(alb, a, wW); }
     float water = smoothstep(1.25, 2.1, (alb.b + .004)/(alb.r + .004));
     if (wA > 0.) { vec3 a = textureGrad(uArea, qA*.5 + .5, dx*gd/.8, dy*gd/.8).rgb; a = mix(a, vec3(dot(a, vec3(.3,.6,.1))), .12)*vec3(.80,.76,.72);
       water = mix(water, smoothstep(1.2, 2., (a.b + .004)/(a.r + .004)), wA); alb = mix(alb, a, wA); }

@@ -23,7 +23,7 @@ function bodyMaterial() {
 }
 export function makeRocket(scene) {
   const group = new THREE.Group(), r = 1.85, prof = [[1.75, 0], [r, .5], [r, 44], [r + .02, 44.6], [2.6, 47], [2.62, 47.4], [2.62, 53.5]];
-  for (let i = 1; i <= 22; i++) { const t = i / 22; prof.push([2.62 * Math.pow(Math.max(0, 1 - t * t), .62), 53.5 + 8.2 * t]); }
+  for (let i = 1; i <= 40; i++) { const t = Math.sin(i / 40 * Math.PI / 2); prof.push([2.62 * Math.pow(Math.max(0, 1 - t * t), .62), 53.5 + 8.2 * t]); }
   const g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), 96); const u = g.attributes.uv, p = g.attributes.position;
   for (let i = 0; i < u.count; i++) u.setY(i, p.getY(i) / 62); g.rotateX(Math.PI / 2);
   const paint = bodyMaterial(), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: .55, metalness: .6, transparent: true }), steel = new THREE.MeshStandardMaterial({ color: 0x8d8983, roughness: .38, metalness: .9, transparent: true });

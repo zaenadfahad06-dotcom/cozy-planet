@@ -7,11 +7,13 @@ export const SPEEDS = [0.25, 0.5, 1, 2, 4];
 export const SPEED_EASE = 1.6;               // higher = speed changes settle faster
 
 export const FLIGHT = {                      // positions in metres east / north of ACM
-  viewer: [-28, -455], rocket: [-32, -245],
+  viewer: [30, -432], rocket: [-32, -245],
   liftOff: 3.2, climb: 5,                    // seconds before lift-off; seconds for the climb to grow e-fold
-  fade: [100, 175],                          // rocket disappears between these altitudes (km)
+  glide: [30, 44.2],                         // seconds: you drift up to the rocket and over its nose
+  fade: [78, 95],                            // altitudes (km): it dissolves only once it is below you
   earthViewRadius: 17500,                    // km from Earth's centre
   moonViewRadius: 5600,                      // km from the Moon's centre
+  moonSunAngle: .3,                          // radians away from the Sun's direction: small = full Moon, larger = more shadow
 };
 export const LIGHTING = { sun: 5, stars: 1.0, milkyWay: 0.26, exposure: { ground: 1.95, space: 1.15 }, bloom: 0.14 };
 export const QUALITY = { maxPixelRatio: 1.6, tabletPixelRatio: 1.3, minPixelRatio: 0.7, slowFrameMs: 27 };

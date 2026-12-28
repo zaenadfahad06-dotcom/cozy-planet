@@ -20,7 +20,7 @@ import { makeUI } from './ui.js';
 const $ = id => document.getElementById(id), asset = f => new URL('../assets/' + f, import.meta.url).href;
 async function start() {
   const view = makeRenderer($('view')), aniso = Math.min(8, view.three.capabilities.getMaxAnisotropy());
-  const images = ['earth_day', 'earth_night', 'earth_clouds', 'kuwait_region', 'kuwait_area', 'kuwait_city', 'moon_color', 'moon_normal', 'milkyway'], total = images.length + 2; let done = 0;
+  const images = ['earth_day', 'earth_night', 'earth_clouds', 'kuwait_region', 'kuwait_wide', 'kuwait_area', 'kuwait_city', 'moon_color', 'moon_normal', 'milkyway'], total = images.length + 2; let done = 0;
   const tick = v => { $('bar').style.width = ++done / total * 100 + '%'; return v; };
   const loader = new THREE.TextureLoader(), tex = {};
   const get = async f => { const r = await fetch(asset(f)); if (!r.ok) throw new Error(f + ' ' + r.status); return r; };
@@ -85,8 +85,9 @@ async function start() {
     if (flight.local && alt < FLIGHT.fade[1] + 5) {
       near.position.copy(flight.local); near.quaternion.setFromRotationMatrix(m4.setFromMatrix3(toLocal)).multiply(flight.view); near.updateMatrixWorld(); e.uLocal.value.set(flight.local.x, flight.local.y);
       ground.uniforms.uSunL.value.copy(sunL); ground.uniforms.uEnu.value.copy(now.enuToEarth); ground.setVisible(alt < 25); ground.shadowMat.uniforms.uK.value = .72 * THREE.MathUtils.smoothstep(sunL.z, .0, .12); ground.shadowMat.uniforms.uShade.value = THREE.MathUtils.smoothstep(sunL.z, .04, .3);
+      if (alt < 25) ground.sunShadow(view.three, sunL);
       shadow.visible = flight.rocket < 400 && sunL.z > 0;
-      const h = alt * 1, air1 = Math.exp(-h / 8) * air.uAir.value, am = 1 / Math.max(.03, sunL.z + .02), lit = THREE.MathUtils.smoothstep(sunL.z, -.01 - Math.sqrt(2 * h / EARTH_R), .02 - Math.sqrt(2 * h / EARTH_R));
+      const h = alt, air1 = Math.exp(-h / 8) * air.uAir.value, am = 1 / Math.max(.03, sunL.z + .02), lit = THREE.MathUtils.smoothstep(sunL.z, -.01 - Math.sqrt(2 * h / EARTH_R), .02 - Math.sqrt(2 * h / EARTH_R));
       col.setRGB(...[.0464 + .006, .1085 + .02, .265 + .006].map(k => Math.exp(-k * am * air1))); const day = THREE.MathUtils.smoothstep(sunL.z, -.14, .4);
       rocket.setLight(sunL, lit, col, day * (.3 + .7 * air1)); ground.scene.environmentIntensity = .9 * day * (.35 + .65 * air1) + .004;
       v.copy(sunL).applyQuaternion(q.copy(near.quaternion).invert()); layers.push([ground.scene, near]);

@@ -17,7 +17,8 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | Sound | `js/sound.js` |
 | Sky positions | `js/astro.js` |
 | Atmosphere, Earth, Moon, stars | `js/atmosphere.js`, `js/earth.js`, `js/moon.js`, `js/stars.js` |
-| Campus, rocket | `js/ground.js`, `js/rocket.js` |
+| ACM buildings, courtyard, plants | `js/campus.js` |
+| Neighbourhood, palms, rocket | `js/ground.js`, `js/rocket.js` |
 | Buttons and look of the page | `js/ui.js`, `index.html`, `style.css` |
 
 ## Sources
@@ -39,9 +40,11 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 
 ## Approximate or invented
 
-- Building heights are estimates, because the source has none. The campus blocks were traced from a 10 m satellite image, and their façades and the palms are invented.
+- Building heights are estimates, because the source has none. The campus blocks were traced from a 10 m satellite image. Their style follows the video on the college's website (used only as a reference, not copied into this project); which wall holds which windows, the ACM lettering (not the official logo), the courtyard, gardens and palms are our design.
 - Clouds near the poles and over northern Russia are continued from nearby, because the satellites have a gap there.
 - The rocket, its stand and all the sounds are original. Real space is silent.
+- The flight ends with the Sun behind you, so the Moon looks full whatever its phase from Earth.
+- Open water in the wide Gulf view is Blue Marble, because Sentinel-2 scenes from different days do not match at sea.
 - Earth is drawn as a sphere. Moon relief is strengthened 1.5 times so it can be seen.
 
 ## Checks
