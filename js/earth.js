@@ -8,7 +8,7 @@ export function makeEarth(tex) {
     uCam: { value: new THREE.Matrix3() }, uEnu: { value: new THREE.Matrix3() }, uTan: { value: new THREE.Vector2() }, uLocal: { value: new THREE.Vector2() },
     uDay: { value: tex.earth_day }, uNight: { value: tex.earth_night }, uCloud: { value: tex.earth_clouds },
     uReg: { value: tex.kuwait_region }, uWide: { value: tex.kuwait_wide }, uArea: { value: tex.kuwait_area }, uCity: { value: tex.kuwait_city },
-    uHome: { value: new THREE.Vector2(PLACE.lon * D, PLACE.lat * D) }, uPix: { value: .001 }, uPad: { value: new THREE.Vector3(...FLIGHT.rocket, 0) },
+    uHome: { value: new THREE.Vector2(PLACE.lon * D, PLACE.lat * D) }, uPix: { value: .001 }, uDisc: { value: 1 }, uPad: { value: new THREE.Vector3(...FLIGHT.rocket, 0) },
   };
   const material = new THREE.ShaderMaterial({ uniforms, glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false,
     transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.SrcAlphaFactor,
@@ -16,7 +16,7 @@ export function makeEarth(tex) {
     vertexShader: `out vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }`,
     fragmentShader: AIR_GLSL + /* glsl */`
 in vec2 vP; out vec4 outColor;
-uniform mat3 uCam, uEnu; uniform vec2 uTan, uLocal, uHome; uniform vec3 uPad; uniform float uPix;
+uniform mat3 uCam, uEnu; uniform vec2 uTan, uLocal, uHome; uniform vec3 uPad; uniform float uPix, uDisc;
 uniform sampler2D uDay, uNight, uCloud, uReg, uWide, uArea, uCity;
 float h21(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
@@ -78,7 +78,7 @@ void main() {
     // the Sun: true angular size (0.53 degrees), plus a faint eye-like glare
     float a = acos(clamp(dot(rd, uSun), -1., 1.)), e = .00465; float disc = 1. - smoothstep(e - uPix, e + uPix, a);
     float limb = .4 + .6*sqrt(max(0., 1. - a*a/(e*e)));
-    col = vec3(1., .96, .90)*(disc*limb*60. + .55*exp(-a*55.) + .05*exp(-a*9.))*step(-1., mu);
+    col = vec3(1., .96, .90)*(disc*limb*60. + .55*exp(-a*55.) + .05*exp(-a*9.))*step(-1., mu)*uDisc;
   }
   float starVis = hit ? 0. : 1.;
   if (inAir) { vec3 L = airLight(rd, t0, hit ? tg : t1, hit, uSteps, T); col = col*T + L;

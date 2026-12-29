@@ -1,6 +1,6 @@
 # Space journey
 
-An interactive 3D flight through space with real positions, built with Three.js. This sample covers stages 1 to 3: the launch from Kuwait, the atmosphere, Earth from space and the Moon.
+An interactive 3D flight through space with real positions, built with Three.js. All eight stages: launch from Kuwait, the atmosphere, Earth and the Moon, the planets, nearby stars, nebulae, the Milky Way from outside, and Andromeda.
 
 Run it: `python3 -m http.server` in this folder, then open the address it prints. No build step.
 
@@ -9,7 +9,11 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | Part | File |
 |---|---|
 | All the main numbers (speeds, place, brightness, timing) | `js/config.js` |
-| Guided route | `js/route.js` |
+| Guided route to the Moon | `js/route.js` |
+| Order of the visits after the Moon, how close, how long | `VISITS` in `js/journey.js` |
+| Positions, sizes and distances of everything | `js/places.js` |
+| Planets, near stars, nebulae and galaxies | `js/planets.js`, `js/suns.js`, `js/clouds.js` |
+| What a tap finds | `js/pick.js` |
 | Moving, "Fly this way", "Back to route" | `js/flight.js` |
 | Speed buttons | `js/speed.js` |
 | Looking around and tapping | `js/look.js` |
@@ -36,6 +40,13 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | ACM location | Overture Maps places: 29.167495 N, 48.099609 E | open data |
 | Planets | JPL Approximate Positions of the Planets, Table 1 | NASA/JPL |
 | Sun, Moon, Earth rotation | Astronomy Engine (Don Cross) | MIT |
+| Mercury, Venus, Jupiter, Saturn and rings, Uranus, Neptune | NASA/JPL Photojournal PIA17386, PIA23791, PIA07782, PIA11141, PIA11142, PIA18182, PIA01492 | NASA/JPL, free with credit |
+| Mars | Viking MDIM 2.1 colour mosaic, NASA/JPL/USGS | public domain |
+| Orion, Ring | NASA/ESA Hubble (full credits on the cards) | free with credit |
+| Soul | PIA13014, NASA/JPL-Caltech/UCLA (WISE, infrared) | free with credit |
+| Carina, Lagoon, Eagle, Helix, Bubble, Andromeda | NOIRLab (full credits on the cards) | CC BY 4.0; ours are adapted: stars removed, edges faded, resized |
+| Milky Way from outside | PIA10748, NASA/JPL-Caltech/R. Hurt (SSC), an illustration | free with credit |
+| 104,740 stars with distances | HYG v4.1 | CC BY-SA 4.0; `assets/deep/stars3d.bin` and `star_names.json` are under the same licence |
 | 3D engine | Three.js | MIT |
 
 ## Approximate or invented
@@ -47,7 +58,19 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 - Open water in the wide Gulf view is Blue Marble, because Sentinel-2 scenes from different days do not match at sea.
 - Earth is drawn as a sphere. Moon relief is strengthened 1.5 times so it can be seen.
 
+- Scale is true everywhere; only the speed is exaggerated. The planets and stars are far apart, so the camera crosses the gaps very fast.
+- Planet photos that show one side are continued around the back. Details are on each card.
+- Nebula photos are flat. Their place, distance and width are real; the depth is an artistic interpretation. Distances marked "about" on the cards have a wide published range.
+- The Soul Nebula's place in its photo was solved from four known objects, good to a few arcminutes. The Ring's size and angle were fitted to published values.
+- Star surfaces are computed. Betelgeuse's radius (764 Suns) and distance (498 light-years) are uncertain.
+- Between the nebulae the Milky Way band stays as seen from Earth.
+- Star catalogues with distances thin out beyond a few thousand light-years, so the sky looks emptier there than it really is.
+
 ## Checks
+
+- `node --import ./tools/hook.mjs tools/check_journey.mjs 6`: stages 4 to 8 on six dates, for collisions and sudden moves
+- `node tools/check_deep.cjs http://localhost:8000/ 1` (then 2, 3, 4): touch, cards, free flight and speed in stages 4 to 8
+- `tools/make_deep.py` shows how the images in `assets/deep/` were made
 
 - `node --import ./tools/hook.mjs tools/check_sky.mjs`: our sky against NASA JPL Horizons
 - `node --import ./tools/hook.mjs tools/check_route.mjs`: 144 flights over a year, for collisions and sudden moves

@@ -1,6 +1,6 @@
 // Connects the parts. Each part can be changed in its own file.
 import * as THREE from 'three';
-import { LOOK, PLACE, EARTH_R, MOON_R, LIGHT, FLIGHT, LIGHTING } from './config.js';
+import { LOOK, PLACE, EARTH_R, MOON_R, FLIGHT, LIGHTING } from './config.js';
 import { kuwaitTime, skyAt } from './astro.js';
 import { air } from './atmosphere.js';
 import { makeEarth } from './earth.js';
@@ -9,6 +9,12 @@ import { makeMoon } from './moon.js';
 import { makeGround } from './ground.js';
 import { makeRocket } from './rocket.js';
 import { makeRoute, stageAt, T } from './route.js';
+import { makeJourney, placeName } from './journey.js';
+import { makePlanets } from './planets.js';
+import { makeSuns } from './suns.js';
+import { makeNebulae, makeGalaxies } from './clouds.js';
+import { H, STARS, PC, LY } from './places.js';
+import { pick } from './pick.js';
 import { makeSpeed } from './speed.js';
 import { makeLook } from './look.js';
 import { makeFlight } from './flight.js';
@@ -32,9 +38,10 @@ async function start() {
   const earth = makeEarth(tex), sky = makeStars(stars, tex.milkyway), moon = makeMoon(tex.moon_color, tex.moon_normal), ground = makeGround(buildings), rocket = makeRocket(ground.scene);
   ground.scene.add(rocketShadow()); ground.scene.environment = studio(view.three);
   const speed = makeSpeed(), sound = makeSound(), card = makeCard($('card'));
-  let now, route, hour = 12, airOn = true, last = performance.now(), wasSpeed = 1, arrived = false, hidden = false;
+  let bodies, starsNear, planets, nebulae, galaxies, names = [], starPos = null, clock = 0; const suns = makeSuns();
+  let now, route, hour = 12, airOn = true, last = performance.now(), wasSpeed = 1, arrived = false, hidden = false, stage = 1;
   const look = makeLook($('view'), tap), flight = makeFlight(() => route, () => now, look);
-  function setHour(h) { hour = h; now = skyAt(kuwaitTime(h)); route = makeRoute(now); sky.setPlanets(now.planets); }
+  function setHour(h) { hour = h; now = skyAt(kuwaitTime(h)); route = makeJourney(now, makeRoute(now)); bodies = Object.values(route.places).filter(p => p.kind === 'planet' || p.kind === 'moon' || p.kind === 'star'); starsNear = bodies.filter(p => p.kind === 'star'); }
   setHour(12);
 
   const ui = makeUI({
@@ -50,14 +57,9 @@ async function start() {
 
   // What is under the finger?
   function tap(px, py) {
-    const d = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, .5).applyMatrix4(cam.projectionMatrixInverse).normalize().applyQuaternion(flight.view), p = flight.pos, deg = Math.PI / 180;
-    const behind = (dir, dist) => { const b = p.dot(dir), q = b * b - (p.lengthSq() - EARTH_R * EARTH_R); return q > 0 && b < 0 && -b - Math.sqrt(q) < dist; };
-    const near1 = (c, r, min) => { const v = c.clone().sub(p), l = v.length(); v.divideScalar(l); return d.angleTo(v) < Math.max(Math.asin(Math.min(1, r / l)), min) && !behind(v, l); };
-    let id = null; if (near1(now.moon, MOON_R, 2.4 * deg)) id = 'moon'; else if (near1(now.sun, 696000, 2.4 * deg)) id = 'sun';
-    else if (behind(d, Infinity) || (flight.altitude() > 100 && d.angleTo(p.clone().negate()) < Math.max(Math.asin(Math.min(1, EARTH_R / p.length())) * 1.06, 3 * deg))) id = 'earth';
-    if (!id) return card.hide();
-    const onGround = flight.altitude() < .012, distance = id === 'earth' ? flight.altitude() : (id === 'moon' ? now.moon : now.sun).length();
-    card.show(id, { distance, light: distance / LIGHT, onGround }); sound.card();
+    const d = new THREE.Vector3(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, .5).applyMatrix4(cam.projectionMatrixInverse).normalize().applyQuaternion(flight.view);
+    const hit = pick(d, flight.pos, route.places, { nebulae, galaxies, names, starPos, faint: airOn && flight.altitude() < 60 && now.up.dot(now.sunDir) > -.1 }); if (!hit) return card.hide();
+    card.show(hit, { onGround: flight.altitude() < .012, below: flight.altitude() }); sound.card();
   }
 
   const m3 = new THREE.Matrix3(), toEarth = new THREE.Matrix3(), toLocal = new THREE.Matrix3(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sunL = new THREE.Vector3(), col = new THREE.Color();
@@ -78,8 +80,16 @@ async function start() {
     // Moon, placed relative to the eye for precision
     v.copy(now.moon).sub(flight.pos); moon.mesh.matrix.setFromMatrix3(now.moonToSky).setPosition(v); moon.mesh.matrixWorldNeedsUpdate = true;
     moon.uniforms.uToEarth.value.copy(toEarth); m3.copy(now.moonToSky).transpose(); moon.uniforms.uSunM.value.copy(now.sun).sub(now.moon).normalize().applyMatrix3(m3); moon.uniforms.uEarthM.value.copy(now.moon).negate().normalize().applyMatrix3(m3);
+    const pix = 2 * th / view.height, scr = { fov: LOOK.fov, aspect: cam.aspect, px: sky.uniforms.uPx.value }, far = flight.pos.length(), deep = far > 9e5; clock += dt;
     cam.near = Math.max(1, (md - MOON_R) * .3); cam.far = md + MOON_R * 2; cam.updateProjectionMatrix();
-    const layers = [[sky.scene, cam], [earth.scene, one], [moon.scene, cam]];
+    // everything beyond Earth, back to front
+    const k = THREE.MathUtils.smoothstep(Math.log10(far), 6.3, 8), out = galaxies ? galaxies.outside(flight.pos) : 0, layers = [[sky.scene, cam]];
+    sky.travel(v.copy(flight.pos).divideScalar(PC), k, 1 - out); sky.setMoving(points(pix, far));
+    if (galaxies && out > 0) layers.push(...galaxies.layers(flight.pos, cam, e.uTan.value, pix, scr));
+    if (nebulae && deep) for (const p of Object.values(route.places).filter(p => p.kind === 'nebula').sort((a, b) => b.c.distanceTo(flight.pos) - a.c.distanceTo(flight.pos))) { const l = nebulae.place(p, flight.pos, flight.view, scr, pix, view.ratio < .9 ? 12 : 18); if (l) layers.push(l); }
+    e.uDisc.value = alt > 3000 ? 0 : 1; if (alt > 3000) layers.push(...suns.layers(starsNear, flight.pos, flight.view, e.uTan.value, pix, clock));
+    if (planets && deep) for (const p of bodies.filter(p => p.axis).sort((a, b) => b.c.distanceTo(flight.pos) - a.c.distanceTo(flight.pos))) { const l = planets.place(p, flight.pos, flight.view, scr, now.sun, pix); if (l) layers.push(l); }
+    if (far < 4e6) layers.push([earth.scene, one]); if (MOON_R / md > pix * .5) layers.push([moon.scene, cam]);
     // ground layer, in metres
     sunL.copy(now.sunDir).applyMatrix3(toLocal);
     if (flight.local && alt < FLIGHT.fade[1] + 5) {
@@ -98,15 +108,41 @@ async function start() {
     const power = flight.mode === 'route' ? THREE.MathUtils.smoothstep(flight.s, 1, 3.2) * (1 - THREE.MathUtils.smoothstep(flight.rocket / 1000, ...FLIGHT.fade)) : 0;
     sound.update(power, Math.max(0, alt), sp, moving && !flight.ended);
     if (flight.ended && !arrived) { arrived = true; sound.arrive(); } if (!flight.ended) arrived = false;
-    const [n, name] = stageAt(alt, md);
-    ui.update({ mode: flight.mode, stage: n, name, alt: Math.max(0, alt), speed, canRoam: flight.canRoam, wandering: flight.mode === 'free' || (moving && look.offset > .12), ended: flight.ended, airOn, note: flight.mode === 'route' && flight.s > 56 && flight.s < 65 ? 'True scale from here to the Moon. Only our speed is exaggerated.' : '' });
+    const [n, name] = far < 1.2e6 ? stageAt(alt, md) : placeName(route.places, flight.pos); if (n !== stage) { if (n > stage && n > 3) sound.arrive(); stage = n; }
+    ui.update({ mode: flight.mode, stage: n, name, alt: far > 1.2e6 ? far : Math.max(0, alt), speed, canRoam: flight.canRoam, wandering: flight.mode === 'free' || (moving && look.offset > .12), ended: flight.ended, airOn, note: noteFor(n) });
   }
+  const on = (a, b) => flight.mode === 'route' && flight.s > a && flight.s < b, stopS = id => route.stops.find(s => s.id === id)?.s0 ?? 1e9;
+  function noteFor(n) {
+    if (flight.mode === 'route' && !ready && flight.s > T.arrive + 3) return failed || 'Preparing deep space';
+    if (on(56, 65)) return 'True scale from here to the Moon. Only our speed is exaggerated.';
+    if (on(T.arrive + 7, T.arrive + 14)) return 'Planets have their true sizes and distances for today. Only our speed is exaggerated: we now fly far faster than light.';
+    const a = stopS('neptune') + 9; if (on(a, a + 8)) return 'True scale, and a new sense of speed: every second now crosses more space than the whole solar system.';
+    const b = stopS('orion') - 8; if (on(b, b + 8)) return 'Nebulae glow as in long photographs. To the eye they would look far fainter. Their depth is an artistic interpretation.';
+    const c = stopS('milkyway') - 13; if (on(c, c + 8)) return 'Rising out of our own galaxy';
+    return '';
+  }
+  const TINT = { Mars: [1, .55, .3], Jupiter: [1, .9, .75], Saturn: [1, .88, .65], Venus: [1, .97, .9], Earth: [.62, .78, 1] };
+  /** Planets and near stars as points of light, with the brightness they have from here. */
+  function points(pix, far) { const list = []; for (const p of bodies) { const rel = v.copy(p.c).sub(flight.pos), l = rel.length(), px = p.R / l / pix, big = p.kind === 'star' ? 1.6 : 1.8; if (px > big || (p.id === 'earth' && far < 4e6) || (p.id === 'moon' && px > .5) || (p.id === 'sun' && far < 1e8)) continue; const dir = rel.clone().divideScalar(l); let mag;
+      if (p.kind === 'star') mag = p.M + 5 * Math.log10(l / PC / 10); else { const s = p.c.distanceTo(now.sun), ph = (1 - dir.dot(now.sun.clone().sub(p.c).normalize())) / 2; mag = H[p.id === 'moon' ? 'Moon' : p.name] + 5 * Math.log10(l * s / 149597870.7 ** 2) - 2.5 * Math.log10(Math.max(.002, ph)); if (far < 1e6) mag = now.planets.find(q => q.name === p.name)?.mag ?? mag; }
+      if (mag < 8) list.push({ dir, mag: mag + 3 * Math.max(0, px / big - .5), col: p.tint || TINT[p.name] || [.9, .95, 1] }); } return list; }
   // helpers
   function rocketShadow() { shadow = new THREE.Mesh(rocket.group.children[0].geometry, ground.shadowMat); shadow.frustumCulled = false; shadow.renderOrder = 1; shadow.onBeforeRender = () => {}; const g = new THREE.Group(); g.add(shadow); shadow.matrixAutoUpdate = false; const up = shadow.updateMatrixWorld.bind(shadow); shadow.updateMatrixWorld = () => { shadow.matrix.copy(rocket.group.matrix); up(true); }; return g; }
   function studio(r) { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }', fragmentShader: 'varying vec3 d; void main(){ float z = normalize(d).z; vec3 c = z > 0. ? mix(vec3(.62,.74,.9), vec3(.13,.24,.52), pow(z, .5)) : mix(vec3(.6,.52,.4), vec3(.42,.36,.27), -z); gl_FragColor = vec4(c, 1.); }' }))); const p = new THREE.PMREMGenerator(r), t = p.fromScene(s).texture; p.dispose(); return t; }
 
   // used by the automatic tests
-  window.__journey = { flight, speed, look, step, setHour, sound, view, card, T, get now() { return now; }, get route() { return route; }, skyAt, kuwaitTime, PLACE, THREE, setAir(v) { airOn = v; air.uAir.value = v ? 1 : 0; }, hold(v) { hidden = v; last = performance.now(); } };
+  window.__journey = { get ready() { return ready; }, get stage() { return stage; }, tap, flight, speed, look, step, setHour, sound, view, card, T, get now() { return now; }, get route() { return route; }, skyAt, kuwaitTime, PLACE, THREE, setAir(v) { airOn = v; air.uAir.value = v ? 1 : 0; }, hold(v) { hidden = v; last = performance.now(); } };
+  let ready = false, failed = ''; flight.limit = T.arrive + 5.9;
+  /** The rest of the journey loads while you stand on the ground and climb. */
+  async function loadDeep() {
+    const t2 = {}, ids = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'orion', 'carina', 'lagoon', 'eagle', 'helix', 'bubble', 'ring', 'soul', 'milkyway_disc', 'andromeda'];
+    const [star, cloud, neb, m31, nm] = await Promise.all([get('deep/stars3d.bin').then(r => r.arrayBuffer()), get('deep/milkyway_points.bin').then(r => r.arrayBuffer()), get('deep/nebulae.json').then(r => r.json()), get('deep/andromeda.json').then(r => r.json()), get('deep/star_names.json').then(r => r.json()),
+      loader.loadAsync(asset('deep/rings.png')).then(t => { t2.rings = t; t.colorSpace = THREE.SRGBColorSpace; }), ...ids.map(n => loader.loadAsync(asset('deep/' + n + '.jpg')).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (route.places[n]?.kind === 'planet') t.wrapS = THREE.RepeatWrapping; t2[n] = t; }))]);
+    const rest = () => new Promise(r => setTimeout(r, 30)); for (const n in t2) { view.three.initTexture(t2[n]); await rest(); }                     // one at a time, so nothing stutters
+    sky.addDeep(star, starsNear.filter(s => s.id !== 'sun').map(s => s.c.clone().divideScalar(PC))); const dv = new DataView(star); names = nm; starPos = nm.map(q => new THREE.Vector3(0, 4, 8).set(dv.getFloat32(q[0] * 16, true), dv.getFloat32(q[0] * 16 + 4, true), dv.getFloat32(q[0] * 16 + 8, true)).multiplyScalar(PC));
+    const P = makePlanets(t2), N = makeNebulae(t2, neb), G = makeGalaxies(t2, cloud, m31); for (const o of [...Object.values(P.list), ...Object.values(N.list)]) { await view.three.compileAsync(o.scene, o.cam); await rest(); } planets = P; nebulae = N; galaxies = G; ready = true; flight.limit = Infinity;
+  }
+  loadDeep().catch(e => { console.error(e); failed = 'The next part could not load. Please check the connection and reload the page.'; });
   step(0); view.three.setAnimationLoop(frame); $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 1200);
 }
 start().catch(e => { console.error(e); $('msg').textContent = 'The journey could not start: ' + e.message + '. Please reload the page.'; });

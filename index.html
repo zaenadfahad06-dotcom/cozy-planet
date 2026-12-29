@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Earth to Andromeda</title>
-<meta name="claude:search" content="An interactive 3D flight through space with real sky positions. The visitor starts on the ground in Kuwait, launches by rocket through the blue atmosphere, sees Earth from space and flies to the Moon. Drag to look around, change speed, tap Earth or the Moon for facts. Photorealistic space simulator, planetarium.">
+<meta name="claude:search" content="An interactive 3D flight through space with real sky positions. The visitor starts on the ground in Kuwait, launches by rocket through the blue atmosphere, sees Earth from space, then flies past the Moon, the planets, nearby stars and nebulae, out of the Milky Way and on to Andromeda. Drag to look around, change speed, tap anything for facts. Photorealistic space simulator, planetarium.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
@@ -11,10 +11,11 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","astronomy-engine":"./vendor/astronomy.js"}}</script>
 </head>
 <body>
-<canvas id="view" aria-label="View of space. Drag to look around, tap Earth or the Moon for facts."></canvas>
+<canvas id="view" aria-label="View of space. Drag to look around, tap planets, stars, nebulae or galaxies for facts."></canvas>
 
 <header><p id="num"></p><h1 id="stage">Getting ready</h1><p><span id="distance">0 km</span> from Earth</p></header>
 <button id="sound" aria-pressed="true" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg><span id="soundText">Sound on</span></button>
+<p id="illus" class="off">Scientific illustration based on measurements, not a photograph</p>
 <p id="note" class="off" role="status"></p>
 
 <div id="groundbar" class="bar">
@@ -32,7 +33,7 @@
   </div>
   <button id="fly" class="off">Fly this way</button>
 </div>
-<div id="end" class="off"><p>You have reached the Moon. This first sample ends here.</p><button id="again">Start again</button></div>
+<div id="end" class="off"><p>You have reached Andromeda. The light arriving there from Earth now left 2.5 million years ago.</p><button id="again">Start again</button></div>
 
 <section id="card" aria-live="polite" inert>
   <button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
