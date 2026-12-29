@@ -35,7 +35,7 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | Milky Way band | NASA/Goddard SVS, Deep Star Maps 2020. Gaia DR2: ESA/Gaia/DPAC | same |
 | Clouds | NOAA GMGSI long-wave infrared, 28 Dec 2026 09:00 UTC | US public domain |
 | Kuwait close up | Contains modified Copernicus Sentinel data 2026 (Sentinel-2) | free with credit |
-| Stars | HYG v4.1, David Nash (astronexus) | CC BY-SA 4.0; `assets/stars.bin` is under the same licence |
+| Stars | HYG v4.1, David Nash (astronexus) | CC BY-SA 4.0; `assets/stars.json` is under the same licence |
 | Building outlines | © OpenStreetMap contributors, via Overture Maps 2026-12-16 | ODbL; `assets/buildings.json` is under the same licence |
 | ACM location | Overture Maps places: 29.167495 N, 48.099609 E | open data |
 | Planets | JPL Approximate Positions of the Planets, Table 1 | NASA/JPL |
@@ -46,7 +46,7 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 | Soul | PIA13014, NASA/JPL-Caltech/UCLA (WISE, infrared) | free with credit |
 | Carina, Lagoon, Eagle, Helix, Bubble, Andromeda | NOIRLab (full credits on the cards) | CC BY 4.0; ours are adapted: stars removed, edges faded, resized |
 | Milky Way from outside | PIA10748, NASA/JPL-Caltech/R. Hurt (SSC), an illustration | free with credit |
-| 104,740 stars with distances | HYG v4.1 | CC BY-SA 4.0; `assets/deep/stars3d.bin` and `star_names.json` are under the same licence |
+| 104,740 stars with distances | HYG v4.1 | CC BY-SA 4.0; `assets/deep/stars3d.json` and `star_names.json` are under the same licence |
 | 3D engine | Three.js | MIT |
 
 ## Approximate or invented
@@ -70,7 +70,7 @@ Run it: `python3 -m http.server` in this folder, then open the address it prints
 
 - `node --import ./tools/hook.mjs tools/check_journey.mjs 6`: stages 4 to 8 on six dates, for collisions and sudden moves
 - `node tools/check_deep.cjs http://localhost:8000/ 1` (then 2, 3, 4): touch, cards, free flight and speed in stages 4 to 8
-- `tools/make_deep.py` shows how the images in `assets/deep/` were made
+- `tools/make_deep.py` shows how the images in `assets/deep/` were made. Its `.bin` output is then stored as base64 text in `.json` files
 
 - `node --import ./tools/hook.mjs tools/check_sky.mjs`: our sky against NASA JPL Horizons
 - `node --import ./tools/hook.mjs tools/check_route.mjs`: 144 flights over a year, for collisions and sudden moves

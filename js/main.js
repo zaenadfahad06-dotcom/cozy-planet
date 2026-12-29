@@ -30,7 +30,8 @@ async function start() {
   const tick = v => { $('bar').style.width = ++done / total * 100 + '%'; return v; };
   const loader = new THREE.TextureLoader(), tex = {};
   const get = async f => { const r = await fetch(asset(f)); if (!r.ok) throw new Error(f + ' ' + r.status); return r; };
-  const [stars, buildings] = await Promise.all([get('stars.bin').then(r => r.arrayBuffer()).then(tick), get('buildings.json').then(r => r.json()).then(tick),
+  const bytes = async f => Uint8Array.from(atob(await (await get(f)).json()), c => c.charCodeAt(0)).buffer;          // numbers stored as text, so every visitor may load them
+  const [stars, buildings] = await Promise.all([bytes('stars.json').then(tick), get('buildings.json').then(r => r.json()).then(tick),
     ...images.map(n => loader.loadAsync(asset(n + '.jpg')).then(t => { t.colorSpace = ['moon_normal', 'earth_clouds'].includes(n) ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = n.startsWith('kuwait') ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = aniso; if (n === 'earth_clouds') t.format = THREE.RedFormat; // a quarter of the memory
       tex[n] = t; tick(); }))]);
 
@@ -136,7 +137,7 @@ async function start() {
   /** The rest of the journey loads while you stand on the ground and climb. */
   async function loadDeep() {
     const t2 = {}, ids = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'orion', 'carina', 'lagoon', 'eagle', 'helix', 'bubble', 'ring', 'soul', 'milkyway_disc', 'andromeda'];
-    const [star, cloud, neb, m31, nm] = await Promise.all([get('deep/stars3d.bin').then(r => r.arrayBuffer()), get('deep/milkyway_points.bin').then(r => r.arrayBuffer()), get('deep/nebulae.json').then(r => r.json()), get('deep/andromeda.json').then(r => r.json()), get('deep/star_names.json').then(r => r.json()),
+    const [star, cloud, neb, m31, nm] = await Promise.all([bytes('deep/stars3d.json'), bytes('deep/milkyway_points.json'), get('deep/nebulae.json').then(r => r.json()), get('deep/andromeda.json').then(r => r.json()), get('deep/star_names.json').then(r => r.json()),
       loader.loadAsync(asset('deep/rings.png')).then(t => { t2.rings = t; t.colorSpace = THREE.SRGBColorSpace; }), ...ids.map(n => loader.loadAsync(asset('deep/' + n + '.jpg')).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; if (route.places[n]?.kind === 'planet') t.wrapS = THREE.RepeatWrapping; t2[n] = t; }))]);
     const rest = () => new Promise(r => setTimeout(r, 30)); for (const n in t2) { view.three.initTexture(t2[n]); await rest(); }                     // one at a time, so nothing stutters
     sky.addDeep(star, starsNear.filter(s => s.id !== 'sun').map(s => s.c.clone().divideScalar(PC))); const dv = new DataView(star); names = nm; starPos = nm.map(q => new THREE.Vector3(0, 4, 8).set(dv.getFloat32(q[0] * 16, true), dv.getFloat32(q[0] * 16 + 4, true), dv.getFloat32(q[0] * 16 + 8, true)).multiplyScalar(PC));
