@@ -1,0 +1,1 @@
+{"name": "Nook", "short_name": "Nook", "lang": "ar", "dir": "rtl", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#EFF6EA", "theme_color": "#EDF5E8", "icons": [{"src": "images/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
