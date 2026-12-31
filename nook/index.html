@@ -392,6 +392,8 @@ dialog::backdrop{background:#1F2A4455}
      texts/hijri  texts/hijriMonth  texts/monthNotes     each document is that map of texts
    Add a task: set tasks/<new id> with every task field. Tick it: update done and doneAt.
    The document id and the item's id field must be the same. An open page updates by itself.
+   On GitHub Pages, Nook reads the same object from data.json next to this page, keeps a copy
+   for offline use, and keeps changes made on the device apart (see DATA.md and loadFromFile()).
    Opened as a plain file, Nook keeps the same object in this browser's localStorage instead.
 
    Rules for every item
@@ -459,7 +461,7 @@ const shared = !!window.claude?.use;   // true on the published page, false when
 let live = null, base = {}, onOutsideChange = () => {}; // live: what the database holds now; base: what was last loaded
 
 async function loadData() {            // returns the data object, or null if nothing is saved yet
-  if (!shared) { const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; }
+  if (!shared) return loadFromFile();
   await connect();
   base = {}; const data = {};
   for (const l of LISTS) {
@@ -471,7 +473,7 @@ async function loadData() {            // returns the data object, or null if no
   return data;
 }
 async function saveData(data) {        // saves the data object; in the database, only the items that changed since loadData()
-  if (!shared) return localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  if (!shared) return saveOverFile(data);
   const jobs = [], kept = new Set();
   for (const l of LISTS) for (const item of data[l]) {
     const path = l + '/' + item.id, old = base[path] && JSON.parse(base[path]); kept.add(path);
@@ -516,6 +518,74 @@ async function bringOver(me) {         // once: things typed on this device befo
   for (const t of TEXTS) { const now = me.docs.texts.get(t) || {}, all = { ...old[t], ...now }; if (Object.keys(all).length > Object.keys(now).length) { await me.db.doc('texts/' + t).set(all); me.docs.texts.set(t, all); } }
   localStorage.setItem(STORE_KEY + '-moved', JSON.stringify(old)); localStorage.removeItem(STORE_KEY);
 }
+
+/* ---------- STORAGE ON GITHUB: data.json + this device's own changes ----------
+   Off the published page, the data comes from data.json next to this page. Claude edits
+   that file. The newest copy is kept in localStorage, so the page opens without internet.
+   What she changes on this device is kept apart in localStorage (nook-mine), item by item,
+   with the file's version of that item at the time. When the file later changes that same
+   item, the file wins; any other item keeps her change. See DATA.md. */
+const FILE_KEY = 'nook-file', MINE_KEY = 'nook-mine';
+let file = null, fileAt = 0, fileFlat = null; // the newest data.json, when it was read, and its items
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
+function flat(d) {                     // "tasks/<id>" or "hijri/<date>" -> the item as text
+  const m = new Map(); if (!d) return m;
+  for (const l of LISTS) for (const i of Array.isArray(d[l]) ? d[l] : []) if (i && i.id) m.set(l + '/' + i.id, canon(i));
+  for (const t of TEXTS) for (const [k, v] of Object.entries(d[t] && typeof d[t] === 'object' ? d[t] : {})) m.set(t + '/' + k, canon(v));
+  return m;
+}
+function unflat(m) {
+  const d = { version: 1 };
+  for (const l of LISTS) d[l] = [];
+  for (const t of TEXTS) d[t] = {};
+  for (const [p, s] of m) { const at = p.indexOf('/'), l = p.slice(0, at), k = p.slice(at + 1), v = JSON.parse(s); if (LISTS.includes(l)) d[l].push(v); else if (TEXTS.includes(l)) d[l][k] = v; }
+  for (const l of LISTS) d[l].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)) || String(a.id).localeCompare(String(b.id)));
+  return d;
+}
+const readMine = () => { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || {}; } catch { return {}; } };
+async function getFile() {             // a fresh read when the page opens or is refreshed; while saving, a recent copy is enough
+  if (file && pending > 0 && Date.now() - fileAt < 60000) return file;
+  try {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+    const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store', signal: stop.signal }).finally(() => clearTimeout(t));
+    if (!r.ok) throw new Error('data.json ' + r.status);
+    const f = await r.json();
+    if (!f || typeof f !== 'object' || !Array.isArray(f.tasks)) throw new Error('data.json is not Nook data');
+    file = f; try { localStorage.setItem(FILE_KEY, JSON.stringify(f)); } catch {}
+  } catch (e) {                        // no internet: the copy kept from the last visit
+    if (!file) { const raw = localStorage.getItem(FILE_KEY); file = raw ? JSON.parse(raw) : null; }
+  }
+  fileAt = Date.now(); fileFlat = flat(file);
+  return file;
+}
+async function loadFromFile() {
+  if (!await getFile()) { const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; } // no file yet: as before
+  const now = new Map(fileFlat), mine = readMine(); let dropped = false;
+  const old = localStorage.getItem(STORE_KEY);
+  if (old) {                           // once: what was typed on this device before data.json existed (never removes anything)
+    try {
+      const skip = new Set(['createdAt', 'updatedAt']), bare = s => { const v = JSON.parse(s); if (v && typeof v === 'object') for (const k of skip) delete v[k]; return canon(v); };
+      for (const [p, s] of flat(JSON.parse(old))) if (!mine[p] && (!now.has(p) || bare(now.get(p)) !== bare(s))) mine[p] = { v: s, was: now.get(p) ?? null };
+      localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+    } catch (e) { console.error(e); }
+    localStorage.setItem(STORE_KEY + '-moved', old); localStorage.removeItem(STORE_KEY);
+  }
+  for (const [p, e] of Object.entries(mine)) {
+    const f = now.get(p) ?? null;
+    if (f !== e.was || f === e.v) { delete mine[p]; dropped = true; continue; } // the file changed it since, or already agrees
+    if (e.v === null) now.delete(p); else now.set(p, e.v);
+  }
+  if (dropped) localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+  return unflat(now);
+}
+function saveOverFile(data) {
+  if (!fileFlat || !file) return localStorage.setItem(STORE_KEY, JSON.stringify(data)); // no file yet: as before
+  const d = flat(data), mine = {};
+  for (const [p, s] of d) { const was = fileFlat.get(p) ?? null; if (s !== was) mine[p] = { v: s, was }; }
+  for (const [p, s] of fileFlat) if (!d.has(p)) mine[p] = { v: null, was: s };
+  localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+}
+if (!shared && 'serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(e => console.error(e));
 
 /* ---------- starting data ---------- */
 function startingData() {

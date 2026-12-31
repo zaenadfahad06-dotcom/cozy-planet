@@ -1,0 +1,577 @@
+{
+ "version": 1,
+ "sections": [
+  {
+   "id": "cvt181",
+   "archived": false,
+   "color": "blue",
+   "createdAt": "2026-12-31T02:15:00.000Z",
+   "kind": "course",
+   "name": "CVT181"
+  },
+  {
+   "id": "cvt105",
+   "archived": false,
+   "color": "lavender",
+   "createdAt": "2026-12-31T02:15:00.001Z",
+   "kind": "course",
+   "name": "CVT105"
+  },
+  {
+   "id": "cnet276",
+   "archived": false,
+   "color": "apricot",
+   "createdAt": "2026-12-31T02:15:00.002Z",
+   "kind": "course",
+   "name": "CNET276"
+  },
+  {
+   "id": "aret124",
+   "archived": false,
+   "color": "teal",
+   "createdAt": "2026-12-31T02:15:00.003Z",
+   "kind": "course",
+   "name": "ARET124"
+  },
+  {
+   "id": "astro-acm",
+   "archived": false,
+   "color": "navy",
+   "createdAt": "2026-12-31T02:15:00.004Z",
+   "kind": "astro",
+   "name": "ACM"
+  },
+  {
+   "id": "astro-own",
+   "archived": false,
+   "color": "navy",
+   "createdAt": "2026-12-31T02:15:00.005Z",
+   "kind": "astro",
+   "name": "My own work"
+  },
+  {
+   "id": "side",
+   "archived": false,
+   "color": "rose",
+   "createdAt": "2026-12-31T02:15:00.006Z",
+   "kind": "side",
+   "name": "أشياء جانبية"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "task-1231-moi",
+   "createdAt": "2026-12-31T10:34:00.000Z",
+   "date": "2026-12-31",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "cvt181",
+   "start": null,
+   "title": "Moment of Inertia (درس الكويز)",
+   "week": "2026-12-27"
+  },
+  {
+   "id": "task-1231-bending",
+   "createdAt": "2026-12-31T10:34:01.000Z",
+   "date": "2026-12-31",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "cvt181",
+   "start": null,
+   "title": "Bending Stress (إذا ما خلص، ينتقل للجمعة)",
+   "week": "2026-12-27"
+  },
+  {
+   "id": "task-1231-rosette",
+   "createdAt": "2026-12-31T10:34:02.000Z",
+   "date": "2026-12-31",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "astro-acm",
+   "start": "18:00",
+   "title": "خطة التلسكوب Rosette بعد ٦",
+   "week": "2026-12-27"
+  },
+  {
+   "id": "task-0102-practice",
+   "createdAt": "2026-12-31T10:34:03.000Z",
+   "date": "2027-01-02",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "astro-acm",
+   "start": null,
+   "title": "تدريب Astronomy (لازم)",
+   "week": "2026-12-27"
+  },
+  {
+   "id": "task-0103-review",
+   "createdAt": "2026-12-31T10:34:04.000Z",
+   "date": "2027-01-03",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "cvt181",
+   "start": null,
+   "title": "مراجعة درس الكويز",
+   "week": "2027-01-03"
+  }
+ ],
+ "goals": [],
+ "exams": [
+  {
+   "id": "exam-cvt181-quiz",
+   "createdAt": "2026-12-31T02:16:00.000Z",
+   "date": "2027-01-04",
+   "end": "12:00",
+   "sectionId": "cvt181",
+   "start": "11:00",
+   "title": "Quiz",
+   "type": "exam"
+  },
+  {
+   "id": "exam-aret124-pd3",
+   "createdAt": "2026-12-31T13:28:00.000Z",
+   "date": "2027-01-03",
+   "end": null,
+   "sectionId": "aret124",
+   "start": "09:56",
+   "title": "Project Deliverable-3 (4.75%)",
+   "type": "deadline"
+  }
+ ],
+ "events": [
+  {
+   "id": "event-wafra",
+   "createdAt": "2026-12-31T10:34:05.000Z",
+   "date": "2026-12-31",
+   "end": null,
+   "endDate": "2027-01-03",
+   "sectionId": "side",
+   "start": null,
+   "title": "المزرعة بالوفرة"
+  },
+  {
+   "id": "event-rehearsal",
+   "createdAt": "2026-12-31T10:34:06.000Z",
+   "date": "2027-01-04",
+   "end": "11:00",
+   "endDate": null,
+   "sectionId": "astro-acm",
+   "start": "10:00",
+   "title": "بروفا مع مستر عبدالعزيز"
+  },
+  {
+   "id": "event-fallexhibit",
+   "createdAt": "2026-12-31T10:34:07.000Z",
+   "date": "2027-01-05",
+   "end": null,
+   "endDate": "2027-01-06",
+   "sectionId": "astro-acm",
+   "start": null,
+   "title": "Fall Exhibit"
+  }
+ ],
+ "projects": [
+  {
+   "id": "project-rosette",
+   "createdAt": "2026-12-31T10:40:00.000Z",
+   "extraHours": 0,
+   "goalHours": 100,
+   "name": "Rosette to Christmas Tree Mosaic"
+  }
+ ],
+ "nights": [
+  {
+   "id": "night-rosette-2027-01-01",
+   "createdAt": "2026-12-31T10:40:01.000Z",
+   "date": "2027-01-01",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-02",
+   "createdAt": "2026-12-31T10:40:02.000Z",
+   "date": "2027-01-02",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-03",
+   "createdAt": "2026-12-31T10:40:03.000Z",
+   "date": "2027-01-03",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-04",
+   "createdAt": "2026-12-31T10:40:04.000Z",
+   "date": "2027-01-04",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-05",
+   "createdAt": "2026-12-31T10:40:05.000Z",
+   "date": "2027-01-05",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-06",
+   "createdAt": "2026-12-31T10:40:06.000Z",
+   "date": "2027-01-06",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-07",
+   "createdAt": "2026-12-31T10:40:07.000Z",
+   "date": "2027-01-07",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-08",
+   "createdAt": "2026-12-31T10:40:08.000Z",
+   "date": "2027-01-08",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-09",
+   "createdAt": "2026-12-31T10:40:09.000Z",
+   "date": "2027-01-09",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-10",
+   "createdAt": "2026-12-31T10:40:10.000Z",
+   "date": "2027-01-10",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-11",
+   "createdAt": "2026-12-31T10:40:11.000Z",
+   "date": "2027-01-11",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-12",
+   "createdAt": "2026-12-31T10:40:12.000Z",
+   "date": "2027-01-12",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-13",
+   "createdAt": "2026-12-31T10:40:13.000Z",
+   "date": "2027-01-13",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-14",
+   "createdAt": "2026-12-31T10:40:14.000Z",
+   "date": "2027-01-14",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-15",
+   "createdAt": "2026-12-31T10:40:15.000Z",
+   "date": "2027-01-15",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Short)"
+  },
+  {
+   "id": "night-rosette-2027-01-24",
+   "createdAt": "2026-12-31T10:40:16.000Z",
+   "date": "2027-01-24",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Short)"
+  },
+  {
+   "id": "night-rosette-2027-01-25",
+   "createdAt": "2026-12-31T10:40:17.000Z",
+   "date": "2027-01-25",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Recovery)"
+  },
+  {
+   "id": "night-rosette-2027-01-26",
+   "createdAt": "2026-12-31T10:40:18.000Z",
+   "date": "2027-01-26",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Recovery)"
+  },
+  {
+   "id": "night-rosette-2027-01-27",
+   "createdAt": "2026-12-31T10:40:19.000Z",
+   "date": "2027-01-27",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Recovery)"
+  },
+  {
+   "id": "night-rosette-2027-01-28",
+   "createdAt": "2026-12-31T10:40:20.000Z",
+   "date": "2027-01-28",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Recovery)"
+  },
+  {
+   "id": "night-rosette-2027-01-29",
+   "createdAt": "2026-12-31T10:40:21.000Z",
+   "date": "2027-01-29",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-30",
+   "createdAt": "2026-12-31T10:40:22.000Z",
+   "date": "2027-01-30",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-01-31",
+   "createdAt": "2026-12-31T10:40:23.000Z",
+   "date": "2027-01-31",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-01",
+   "createdAt": "2026-12-31T10:40:24.000Z",
+   "date": "2027-02-01",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-02",
+   "createdAt": "2026-12-31T10:40:25.000Z",
+   "date": "2027-02-02",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-03",
+   "createdAt": "2026-12-31T10:40:26.000Z",
+   "date": "2027-02-03",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-04",
+   "createdAt": "2026-12-31T10:40:27.000Z",
+   "date": "2027-02-04",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-05",
+   "createdAt": "2026-12-31T10:40:28.000Z",
+   "date": "2027-02-05",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-06",
+   "createdAt": "2026-12-31T10:40:29.000Z",
+   "date": "2027-02-06",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-07",
+   "createdAt": "2026-12-31T10:40:30.000Z",
+   "date": "2027-02-07",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-08",
+   "createdAt": "2026-12-31T10:40:31.000Z",
+   "date": "2027-02-08",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-09",
+   "createdAt": "2026-12-31T10:40:32.000Z",
+   "date": "2027-02-09",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-10",
+   "createdAt": "2026-12-31T10:40:33.000Z",
+   "date": "2027-02-10",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic"
+  },
+  {
+   "id": "night-rosette-2027-02-11",
+   "createdAt": "2026-12-31T10:40:34.000Z",
+   "date": "2027-02-11",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Short)"
+  },
+  {
+   "id": "night-rosette-2027-02-12",
+   "createdAt": "2026-12-31T10:40:35.000Z",
+   "date": "2027-02-12",
+   "done": false,
+   "doneAt": null,
+   "hours": null,
+   "projectId": "project-rosette",
+   "target": "Rosette Mosaic (Short)"
+  }
+ ],
+ "notes": [],
+ "hijri": {
+  "2026-12-11": "١ رجب",
+  "2026-12-12": "٢ رجب",
+  "2026-12-13": "٣ رجب",
+  "2026-12-14": "٤ رجب",
+  "2026-12-15": "٥ رجب",
+  "2026-12-16": "٦ رجب",
+  "2026-12-17": "٧ رجب",
+  "2026-12-18": "٨ رجب",
+  "2026-12-19": "٩ رجب",
+  "2026-12-20": "١٠ رجب",
+  "2026-12-21": "١١ رجب",
+  "2026-12-22": "١٢ رجب",
+  "2026-12-23": "١٣ رجب",
+  "2026-12-24": "١٤ رجب",
+  "2026-12-25": "١٥ رجب",
+  "2026-12-26": "١٦ رجب",
+  "2026-12-27": "١٧ رجب",
+  "2026-12-28": "١٨ رجب",
+  "2026-12-29": "١٩ رجب",
+  "2026-12-30": "٢٠ رجب",
+  "2026-12-31": "٢١ رجب",
+  "2027-01-01": "٢٢ رجب",
+  "2027-01-02": "٢٣ رجب",
+  "2027-01-03": "٢٤ رجب",
+  "2027-01-04": "٢٥ رجب",
+  "2027-01-05": "٢٦ رجب",
+  "2027-01-06": "٢٧ رجب",
+  "2027-01-07": "٢٨ رجب",
+  "2027-01-08": "٢٩ رجب",
+  "2027-01-09": "٣٠ رجب"
+ },
+ "hijriMonth": {
+  "2026-12": "جمادى الآخرة ورجب ١٤٤٨",
+  "2027-01": "رجب وشعبان ١٤٤٨"
+ },
+ "monthNotes": {}
+}
