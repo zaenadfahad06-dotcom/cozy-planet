@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "sections": [
+  {
+   "id": "astro-acm",
+   "archived": false,
+   "color": "navy",
+   "createdAt": "2026-12-31T00:00:00.000Z",
+   "kind": "astro",
+   "name": "ACM"
+  },
+  {
+   "id": "astro-own",
+   "archived": false,
+   "color": "navy",
+   "createdAt": "2026-12-31T00:00:00.000Z",
+   "kind": "astro",
+   "name": "My own work"
+  },
+  {
+   "id": "side",
+   "archived": false,
+   "color": "rose",
+   "createdAt": "2026-12-31T00:00:00.000Z",
+   "kind": "side",
+   "name": "أشياء جانبية"
+  }
+ ],
+ "tasks": [],
+ "goals": [],
+ "exams": [],
+ "events": [],
+ "projects": [],
+ "nights": [],
+ "notes": [],
+ "finals": [],
+ "hijri": {},
+ "hijriMonth": {},
+ "monthNotes": {}
+}
