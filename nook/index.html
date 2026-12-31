@@ -920,7 +920,7 @@ const pages = {
     return `<div class="head homehead"><div><h1>${DAY_AR[dow(t)]}</h1><p class="sub">${dayMonth(t)} ${ar(t.slice(0, 4))}</p>${hijri('hijri', t, 'الهجري:')}</div>${pic(3)}${pic(24).replace('<img', '<img class="st" style="inset-inline-end:132px;top:4px"')}</div>
       ${s ? `<p class="quote">«${x(s.text)}»<small>${x(s.speaker)}، ${ar(x(s.source))}</small></p>` : ''}
       <section class="card">${pic(29).replace('<img', '<img class="orbit"')}<header><h2>مهام اليوم</h2>${add1('day', 'إضافة مهمة')}</header>${list(rows, 'ما في مهام لي الحين.')}<a class="all" href="#today">كل المهام</a></section>
-      ${nearest(state.exams, true)}
+      ${nearest(state.exams.filter(e => e.type !== 'deadline'), true)}${nearest(state.exams.filter(e => e.type === 'deadline'), true)}
       <section class="card"><header><h2>آخر الملاحظات</h2>${add1('note', 'إضافة ملاحظة')}</header>${list(notes.slice(0, 3).map(n => noteRow(n)), 'ما في ملاحظات لي الحين.')}${notes.length > 3 ? '<a class="all" href="#notes">كل الملاحظات</a>' : ''}</section>`;
   },
   more() {
