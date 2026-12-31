@@ -85,18 +85,6 @@
    "week": "2026-12-27"
   },
   {
-   "id": "task-1231-rosette",
-   "createdAt": "2026-12-31T10:34:02.000Z",
-   "date": "2026-12-31",
-   "done": false,
-   "doneAt": null,
-   "end": "03:30",
-   "sectionId": "astro-own",
-   "start": "22:10",
-   "title": "تصوير IC 2177، ٥ ساعات و٢٠ دقيقة",
-   "week": "2026-12-27"
-  },
-  {
    "id": "task-0102-practice",
    "createdAt": "2026-12-31T10:34:03.000Z",
    "date": "2027-01-02",
@@ -130,6 +118,18 @@
    "sectionId": "cvt181",
    "start": null,
    "title": "CVT181: اللي ما خلص من الخميس (إذا في)",
+   "week": "2026-12-27"
+  },
+  {
+   "id": "task-0101-spaghetti",
+   "createdAt": "2026-12-31T22:55:00.000Z",
+   "date": "2027-01-01",
+   "done": false,
+   "doneAt": null,
+   "end": "03:30",
+   "sectionId": "astro-own",
+   "start": "18:30",
+   "title": "تصوير Spaghetti Nebula Mosaic، ٩ ساعات",
    "week": "2026-12-27"
   }
  ],
