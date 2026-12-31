@@ -625,8 +625,8 @@
   },
   {
    "id": "final-cvt105-vc-done",
-   "title": "Vertical Curves: الشرح والمسائل المحلولة",
-   "detail": "",
+   "title": "Vertical Curves",
+   "detail": "الشرح والمسائل المحلولة",
    "sectionId": "cvt105",
    "done": true,
    "doneAt": "2026-12-29T07:41:00.000Z",
@@ -634,8 +634,8 @@
   },
   {
    "id": "final-cvt105-vc-left",
-   "title": "Vertical Curves: 4 مسائل باقية",
-   "detail": "Part B Practice 2 و 4 و 5، و Class Exercise 5",
+   "title": "Vertical Curves: 4 problems left",
+   "detail": "Part B Practice 2, 4, 5 + Class Exercise 5",
    "sectionId": "cvt105",
    "done": false,
    "doneAt": null,
@@ -643,7 +643,7 @@
   },
   {
    "id": "final-cvt105-area-done",
-   "title": "Area Estimates: Problems 1 و 2 و 3",
+   "title": "Area Estimates: Problems 1, 2, 3",
    "detail": "29 ديسمبر",
    "sectionId": "cvt105",
    "done": true,
@@ -661,7 +661,7 @@
   },
   {
    "id": "final-cvt105-volume-done",
-   "title": "Volume Estimates: Problems 1 و 2",
+   "title": "Volume Estimates: Problems 1, 2",
    "detail": "29 ديسمبر",
    "sectionId": "cvt105",
    "done": true,
@@ -670,7 +670,7 @@
   },
   {
    "id": "final-cvt105-volume-left",
-   "title": "Volume Estimates: Problems 3 و 4 و 5",
+   "title": "Volume Estimates: Problems 3, 4, 5",
    "detail": "",
    "sectionId": "cvt105",
    "done": false,
