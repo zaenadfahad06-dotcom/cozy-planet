@@ -210,6 +210,12 @@ body:not(.dark) main .count{border-radius:22px;box-shadow:var(--lift);margin-bot
 .cell{background:#ffffffb8}.cell.today{background:#fff}
 .homehead{position:relative}.homehead>img:first-of-type{height:122px;opacity:1}
 .homehead .st{position:absolute;opacity:.75;height:26px!important}
+/* the exam and deadline cards on the home page: compact, title on one line */
+body main .count.homecount{padding:9px 16px;gap:10px;margin-bottom:10px;border-radius:18px}
+body main .count.homecount>span{flex:1;min-width:0}
+body main .count.homecount small{font-size:12.5px;line-height:1.35}
+body main .count.homecount strong{font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body main .count.homecount b{font-size:22px;flex:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .tile{display:flex;align-items:center;gap:10px;width:100%;min-height:104px;padding:10px 13px;border-radius:22px;text-decoration:none;position:relative;font-weight:600;line-height:1.4;color:var(--ink);
   background:linear-gradient(150deg,var(--a),var(--b));box-shadow:inset 0 1px 0 #ffffffcc,var(--lift);transition:transform .18s var(--out)}
@@ -587,7 +593,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = '2026-12-31b';
+const BUILD = '2026-12-31c';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -937,7 +943,7 @@ const pages = {
     return `<div class="head homehead"><div><h1>${DAY_AR[dow(t)]}</h1><p class="sub">${dayMonth(t)} ${ar(t.slice(0, 4))}</p>${hijri('hijri', t, 'الهجري:')}</div>${pic(3)}${pic(24).replace('<img', '<img class="st" style="inset-inline-end:132px;top:4px"')}</div>
       ${s ? `<p class="quote">«${x(s.text)}»<small>${x(s.speaker)}، ${ar(x(s.source))}</small></p>` : ''}
       <section class="card">${pic(29).replace('<img', '<img class="orbit"')}<header><h2>مهام اليوم</h2>${add1('day', 'إضافة مهمة')}</header>${list(rows, 'ما في مهام لي الحين.')}<a class="all" href="#today">كل المهام</a></section>
-      ${nearest(state.exams.filter(e => e.type !== 'deadline'), true)}${nearest(state.exams.filter(e => e.type === 'deadline'), true)}
+      ${[nearest(state.exams.filter(e => e.type !== 'deadline'), true), nearest(state.exams.filter(e => e.type === 'deadline'), true)].join('').replaceAll('class="count"', 'class="count homecount"')}
       <section class="card"><header><h2>آخر الملاحظات</h2>${add1('note', 'إضافة ملاحظة')}</header>${list(notes.slice(0, 3).map(n => noteRow(n)), 'ما في ملاحظات لي الحين.')}${notes.length > 3 ? '<a class="all" href="#notes">كل الملاحظات</a>' : ''}</section>`;
   },
   more() {
