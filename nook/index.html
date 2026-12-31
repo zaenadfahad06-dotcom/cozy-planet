@@ -600,7 +600,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = '2026-12-31g';
+const BUILD = '2026-12-31h';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -999,8 +999,8 @@ const pages = {
     const c = state.sections.filter(s => s.kind === 'course'), old = c.filter(s => s.archived);
     plus = { kinds: ['sections'] };
     return `<div class="head"><div><h1>المواد</h1></div><img class="round" style="width:138px;height:150px;object-position:50% 100%;opacity:1" src="images/ahl_kisa_painting.jpg" alt="لوحة أهل الكساء عليهم السلام: يكفينا أننا على حب آل محمد"></div>
-      <div class="doors">${c.filter(s => !s.archived).map(s => { const n = state.tasks.filter(t => t.sectionId === s.id && !t.done).length, e = state.exams.filter(e => e.sectionId === s.id && !isOver(e)).sort(byTime)[0];
-        return `<a class="tile soft door" ${css(s.color)} href="#course-${x(encodeURIComponent(s.id))}"><b><bdi>${x(s.name)}</bdi></b><span>${e ? `<strong><bdi>${x(e.title)}</bdi> ${left(e.date)}</strong>` : ''}${n === 0 ? 'ما في مهام باقية' : n === 1 ? 'مهمة وحدة باقية' : n === 2 ? 'مهمتين باقيات' : ar(n) + (n <= 10 ? ' مهام باقية' : ' مهمة باقية')}</span></a>`; }).join('')}</div>
+      <div class="doors">${c.filter(s => !s.archived).map(s => { const n = state.tasks.filter(t => t.sectionId === s.id && !t.done).length, e = state.exams.filter(e => e.sectionId === s.id && !isOver(e)).sort(byTime)[0], fin = state.finals.filter(f => f.sectionId === s.id), finDone = fin.filter(f => f.done).length;
+        return `<a class="tile soft door" ${css(s.color)} href="#course-${x(encodeURIComponent(s.id))}"><b><bdi>${x(s.name)}</bdi></b><span>${e ? `<strong><bdi>${x(e.title)}</bdi> ${left(e.date)}</strong>` : ''}${n === 0 ? 'ما في مهام باقية' : n === 1 ? 'مهمة وحدة باقية' : n === 2 ? 'مهمتين باقيات' : ar(n) + (n <= 10 ? ' مهام باقية' : ' مهمة باقية')}${fin.length && !s.noFinal ? `<br>الفاينل: خلصتي ${ar(finDone)} من ${ar(fin.length)}` : ''}</span></a>`; }).join('')}</div>
       ${old.length ? `<details id="archived"><summary>مواد مؤرشفة (${ar(old.length)})</summary><ul>${old.map(s => `<li class="row"><a class="body" href="#course-${x(encodeURIComponent(s.id))}"><bdi>${x(s.name)}</bdi></a><button class="more" data-act="restore" data-id="${x(s.id)}">رجّعيها</button></li>`).join('')}</ul></details>` : ''}`;
   },
   course(id) {

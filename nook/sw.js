@@ -1,8 +1,8 @@
 /* Nook offline copy. The page and its pictures are kept here so Nook opens without internet.
    data.json is not kept here: the page keeps its own copy of it (see DATA.md).
    The page is fetched fresh when online. Change V when a picture or sticker changes.
-   (sw.js 2: always asks GitHub for the page, never an old browser copy.) */
-const V = 'nook-1', TIMEOUT = 5000;
+   (sw.js 3: waits up to 12 s for the page on a slow connection before using the kept copy.) */
+const V = 'nook-1', TIMEOUT = 12000;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'images/icon-512.png', 'images/icon.png',
   'images/ahl_kisa_painting.jpg', 'images/ahl_rope_hands.jpg', 'images/imam_sadiq_painting_emc2.jpg', 'images/imam_sadiq_shrine_emc2.jpg'];
 const STICKERS = Array.from({ length: 190 }, (_, i) => 'stickers/sticker_' + String(i + 1).padStart(3, '0') + '.png');
