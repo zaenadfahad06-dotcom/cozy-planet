@@ -1,6 +1,7 @@
 /* Nook offline copy. The page and its pictures are kept here so Nook opens without internet.
    data.json is not kept here: the page keeps its own copy of it (see DATA.md).
-   The page is fetched fresh when online. Change V when a picture or sticker changes. */
+   The page is fetched fresh when online. Change V when a picture or sticker changes.
+   (sw.js 2: always asks GitHub for the page, never an old browser copy.) */
 const V = 'nook-1', TIMEOUT = 5000;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'images/icon-512.png', 'images/icon.png',
   'images/ahl_kisa_painting.jpg', 'images/ahl_rope_hands.jpg', 'images/imam_sadiq_painting_emc2.jpg', 'images/imam_sadiq_shrine_emc2.jpg'];
@@ -8,8 +9,8 @@ const STICKERS = Array.from({ length: 190 }, (_, i) => 'stickers/sticker_' + Str
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(V);
-  await c.addAll(CORE);
-  await Promise.allSettled(STICKERS.map(u => c.add(u))); // a missing sticker never stops the install
+  await Promise.all(CORE.map(u => fetch(u, { cache: 'no-cache' }).then(res => { if (!res.ok) throw new Error(u + ' ' + res.status); return c.put(u, res); })));
+  await Promise.allSettled(STICKERS.map(async u => { if (!await c.match(u)) await c.add(u); })); // kept ones are not fetched again; a missing one never stops the install
   await self.skipWaiting();
 })()));
 
@@ -30,7 +31,7 @@ self.addEventListener('fetch', e => {
 async function fresh(r, path) {        // the page: newest from the internet, the kept copy when offline or slow
   const c = await caches.open(V), key = path === 'manifest.webmanifest' ? 'manifest.webmanifest' : 'index.html';
   try {
-    const res = await Promise.race([fetch(r), new Promise((_, no) => setTimeout(() => no(new Error('slow')), TIMEOUT))]);
+    const res = await Promise.race([fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), TIMEOUT))]); // no-cache: ask GitHub every time, never an old browser copy
     if (res.ok) await c.put(key, res.clone());
     return res;
   } catch {

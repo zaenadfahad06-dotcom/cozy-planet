@@ -585,7 +585,24 @@ function saveOverFile(data) {
   for (const [p, s] of fileFlat) if (!d.has(p)) mine[p] = { v: null, was: s };
   localStorage.setItem(MINE_KEY, JSON.stringify(mine));
 }
-if (!shared && 'serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(e => console.error(e));
+/* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
+   to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
+const BUILD = '2026-12-31b';
+async function checkBuild() {
+  if (!navigator.onLine || pending > 0) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), v = r.ok && (await r.json()).build;
+    if (!v || v === BUILD || sessionStorage.getItem('nook-reloaded') === v) return;
+    sessionStorage.setItem('nook-reloaded', v);
+    try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {}
+    location.reload();
+  } catch {}
+}
+if (!shared && 'serviceWorker' in navigator && isSecureContext) {
+  navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(e => console.error(e));
+  setTimeout(checkBuild, 1500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); });
+}
 
 /* ---------- starting data ---------- */
 function startingData() {

@@ -50,3 +50,9 @@ ticks into the file when she tells you about them. Her device changes never reac
 (e.g. `nook-2`) when a picture or sticker changes, so phones drop the old copies. `data.json` itself is
 not kept by the service worker: the page saves the newest copy it read (localStorage key
 `nook-file`) and shows that when there is no internet.
+
+## Changing the page itself
+
+When you change `nook/index.html`, also change `BUILD` near the end of its storage code and
+`"build"` in `nook/version.json` to the same new value. Open Nook pages see that version.json
+is newer and reload once, so the change reaches her home-screen app without her doing anything.
