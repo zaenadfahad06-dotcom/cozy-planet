@@ -31,7 +31,8 @@
    "color": "teal",
    "createdAt": "2026-12-31T02:15:00.003Z",
    "kind": "course",
-   "name": "ARET124"
+   "name": "ARET124",
+   "noFinal": true
   },
   {
    "id": "astro-acm",
