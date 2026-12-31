@@ -92,7 +92,7 @@
    "end": null,
    "sectionId": "astro-acm",
    "start": "18:00",
-   "title": "خطة التلسكوب Rosette بعد ٦",
+   "title": "شغلي البلان Rosette + LP filter ON",
    "week": "2026-12-27"
   },
   {
@@ -118,6 +118,18 @@
    "start": null,
    "title": "مراجعة درس الكويز",
    "week": "2027-01-03"
+  },
+  {
+   "id": "task-0101-leftover",
+   "createdAt": "2026-12-31T14:20:00.000Z",
+   "date": "2027-01-01",
+   "done": false,
+   "doneAt": null,
+   "end": null,
+   "sectionId": "cvt181",
+   "start": null,
+   "title": "CVT181: اللي ما خلص من الخميس (إذا في)",
+   "week": "2026-12-27"
   }
  ],
  "goals": [],
