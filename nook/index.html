@@ -395,7 +395,7 @@ dialog::backdrop{background:#1F2A4455}
    HOW CLAUDE ADDS OR CHANGES THINGS
    The published page keeps the object in the artifact's database, one document per item:
      sections/<id>  tasks/<id>  goals/<id>  exams/<id>  events/<id>
-     projects/<id>  nights/<id>  notes/<id>       each document is the item exactly as described here
+     projects/<id>  nights/<id>  notes/<id>  finals/<id>   each document is the item exactly as described here
      texts/hijri  texts/hijriMonth  texts/monthNotes     each document is that map of texts
    Add a task: set tasks/<new id> with every task field. Tick it: update done and doneAt.
    The document id and the item's id field must be the same. An open page updates by itself.
@@ -456,6 +456,11 @@ dialog::backdrop{background:#1F2A4455}
    notes     one copy, shown on the Notes page (summary) and in its section (in full)
      { id, summary, text, sectionId, createdAt, updatedAt }
 
+   finals    what a course's final exam covers, shown in the course's "الفاينل" tab, in createdAt order
+     { id, title, detail, sectionId, done, doneAt, createdAt }
+       title     a lesson or a part of one        detail  one short line (what is left, where it came from) or ""
+       done      true = she has finished it       doneAt  ISO timestamp, or null while not done
+
    hijri       { "YYYY-MM-DD": "text she typed" }   Hijri date for a day
    hijriMonth  { "YYYY-MM": "text" }                Hijri month name for a month
    monthNotes  { "YYYY-MM": "text" }                notes box under the calendar
@@ -463,7 +468,7 @@ dialog::backdrop{background:#1F2A4455}
    ===================================================================== */
 
 /* ---------- STORAGE: the only code that reads or writes data ---------- */
-const STORE_KEY = 'nook-data', LISTS = ['sections', 'tasks', 'goals', 'exams', 'events', 'projects', 'nights', 'notes'], TEXTS = ['hijri', 'hijriMonth', 'monthNotes'];
+const STORE_KEY = 'nook-data', LISTS = ['sections', 'tasks', 'goals', 'exams', 'events', 'projects', 'nights', 'notes', 'finals'], TEXTS = ['hijri', 'hijriMonth', 'monthNotes'];
 const shared = !!window.claude?.use;   // true on the published page, false when opened as a file
 let live = null, base = {}, onOutsideChange = () => {}; // live: what the database holds now; base: what was last loaded
 
@@ -594,7 +599,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = '2026-12-31e';
+const BUILD = '2026-12-31f';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -625,7 +630,7 @@ function startingData() {
     ],
     tasks: [], goals: [],
     exams: [], events: [],
-    projects: [], nights: [], notes: [], hijri: {}, hijriMonth: {}, monthNotes: {}
+    projects: [], nights: [], notes: [], finals: [], hijri: {}, hijriMonth: {}, monthNotes: {}
   };
 }
 
@@ -887,7 +892,7 @@ const add1 = (what, label) => `<button class="add1" data-act="add1" data-what="$
 const sec = (title, body) => `<section class="sec">${title ? `<h2>${title}</h2>` : ''}${body}</section>`;
 const tabOpen = {}; // which tab is open on each page
 const tabs = (page, items, color) => `<nav class="tabs" ${css(color)} aria-label="أقسام الصفحة">${items.map(([v, name, n]) => `<button data-act="tab" data-page="${x(page)}" data-v="${v}" class="${tabOpen[page] === v ? 'on' : ''}" aria-pressed="${tabOpen[page] === v}">${name}${n ? ` <small>${ar(n)}</small>` : ''}</button>`).join('')}</nav>`;
-const PLUS = { tasks: 'مهمة', notes: 'ملاحظة', sections: 'مادة', exams: 'اختبار', events: 'موعد', goals: 'هدف' };
+const PLUS = { tasks: 'مهمة', notes: 'ملاحظة', finals: 'موضوع فاينل', sections: 'مادة', exams: 'اختبار', events: 'موعد', goals: 'هدف' };
 let plus = null; // what the one add button adds on this page: { kinds, day, week, section }
 const goalRows = day => order(state.goals.filter(g => g.date === day)).map(i => `<li class="${rowClass(i)}">${tick('goals', i, i.title)}<button class="body" data-act="edit" data-list="goals" data-id="${x(i.id)}"><span class="t" dir="auto">${x(i.title)}</span></button></li>`);
 const nearest = (l, withName) => { // the one highlighted line
@@ -928,6 +933,7 @@ function looseRows(l, w) { // one task at a time asks for its day, so the page s
 }
 const noteRow = (n, full) => `<li><button class="note" data-act="edit" data-list="notes" data-id="${x(n.id)}"><b dir="auto">${x(n.summary)}</b>${full && n.text ? `<p dir="auto">${x(n.text)}</p>` : ''}<span class="meta">${full ? '' : tag(n.sectionId)}<span>${dayMonth(dayOf(new Date(n.updatedAt || n.createdAt)))}</span></span></button></li>`;
 const newest = l => [...l].sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+const finalRow = f => `<li class="${rowClass(f)}">${tick('finals', f, f.title)}<button class="body" data-act="edit" data-list="finals" data-id="${x(f.id)}"><span class="t" dir="auto">${x(f.title)}</span>${f.detail ? `<span class="meta"><span dir="auto">${x(f.detail)}</span></span>` : ''}</button></li>`;
 const notesPanel = (ids, first) => panel('الملاحظات', list(newest(state.notes.filter(n => ids.includes(n.sectionId))).map(n => noteRow(n, true)), 'ما في ملاحظات لي الحين.') + `<div class="btns"><button class="btn line" data-act="new" data-list="notes" data-section="${x(first)}">ملاحظة جديدة</button></div>`, 126);
 function todoPanels(id, title = 'مهام باقية', sticker = 31) {
   const all = state.tasks.filter(t => t.sectionId === id), done = all.filter(t => t.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
@@ -1002,15 +1008,17 @@ const pages = {
     const all = state.tasks.filter(t => t.sectionId === id), open = order(all.filter(t => !t.done)), done = all.filter(t => t.done).sort((a, b) => String(b.doneAt).localeCompare(String(a.doneAt)));
     const mine = state.exams.filter(e => e.sectionId === id), dated = [...mine.map(e => ({ ...e, list: 'exams' })), ...state.events.filter(v => v.sectionId === id).map(v => ({ ...v, list: 'events' }))].sort(byTime);
     const over = i => i.list === 'exams' ? isOver(i) : (i.endDate || i.date) < today(), next = dated.filter(i => !over(i)), past = dated.filter(over).reverse(), notes = newest(state.notes.filter(n => n.sectionId === id));
-    plus = { kinds: tab === 'tasks' ? ['tasks'] : tab === 'notes' ? ['notes'] : side || own ? ['events'] : ['exams', 'events'], section: id };
+    const finals = state.finals.filter(f => f.sectionId === id), course = !side && !own, finLeft = finals.filter(f => !f.done).length;
+    plus = { kinds: tab === 'tasks' ? ['tasks'] : tab === 'notes' ? ['notes'] : tab === 'finals' ? ['finals'] : side || own ? ['events'] : ['exams', 'events'], section: id };
     const inside = {
       tasks: () => sec('', list(open.map(t => taskRow(t, { noTag: 1, when: 1 })), 'ما في مهام باقية.') + (done.length ? `<details id="done-${x(id)}"><summary>خلصت (${ar(done.length)})</summary><ul>${done.map(t => taskRow(t, { noTag: 1, when: 1 })).join('')}</ul></details>` : '')),
       dates: () => sec('', list(next.map(i => agendaRow(i, { date: 1, count: 1, noTag: 1 })), 'ما في شي قريب.') + (past.length ? `<details id="past-${x(id)}"><summary>خلصت (${ar(past.length)})</summary><ul>${past.map(i => agendaRow(i, { date: 1, noTag: 1 })).join('')}</ul></details>` : '')),
-      notes: () => sec('', list(notes.map(n => noteRow(n, true)), 'ما في ملاحظات لي الحين.'))
+      notes: () => sec('', list(notes.map(n => noteRow(n, true)), 'ما في ملاحظات لي الحين.')),
+      finals: () => sec(finals.length ? (finLeft ? `خلصتي ${ar(finals.length - finLeft)} من ${ar(finals.length)}` : 'خلصتي كل كمية الفاينل') : '', list(finals.map(finalRow), 'ما في كمية فاينل مضافة لهالمادة.'))
     };
     return `<div class="head"><div><h1 style="color:${side ? 'inherit' : (COLORS[s.color] || [0, 'inherit'])[1]}"><bdi>${x(s.name)}</bdi>${side ? '' : `<button class="icon pencil" data-act="edit" data-list="sections" data-id="${x(id)}" aria-label="${own ? 'تعديل القسم' : 'تعديل المادة'}"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM13.5 7l3.5 3.5"/></svg></button>`}</h1>${s.archived ? '<p class="sub">مؤرشفة</p>' : ''}</div>${side ? pic(175, PHRASE[175]) : own ? pic(+s.sticker || 31) : pic(131, PHRASE[131])}</div>
       ${nearest(mine)}
-      ${tabs(page, [['tasks', 'المهام', open.length], ['dates', side || own ? 'المواعيد' : 'الاختبارات', next.length], ['notes', 'الملاحظات', notes.length]], side ? '' : s.color)}
+      ${tabs(page, [['tasks', 'المهام', open.length], ['dates', side || own ? 'المواعيد' : 'الاختبارات', next.length], ...(course ? [['finals', 'الفاينل', finLeft]] : []), ['notes', 'الملاحظات', notes.length]], side ? '' : s.color)}
       <div class="inside">${inside[tab]()}</div>`;
   },
   side() { return pages.course('side'); },
@@ -1175,11 +1183,12 @@ const FORMS = {
   nights: { name: 'ليلة تصوير', fields: [['date', 'التاريخ', 'date!'], ['target', 'الهدف', 'text!', 'M42, NGC 7293'], ['projectId', 'المشروع', 'project'], ['hours', 'كم ساعة تصوير', 'number']] },
   projects: { name: 'مشروع', fields: [['name', 'الاسم', 'text!'], [['goalHours', 'هدف الساعات', 'number'], ['total', 'الساعات المصوّرة', 'number']]] },
   notes: { name: 'ملاحظة', fields: [['summary', 'المختصر', 'text!'], ['text', 'النص الكامل', 'area'], ['sectionId', 'المادة أو القسم', 'section']] },
+  finals: { name: 'موضوع فاينل', fields: [['title', 'الدرس أو الجزء', 'text!'], ['detail', 'ملاحظة قصيرة', 'text'], ['sectionId', 'المادة', 'section']] },
   sections: { name: 'مادة', fields: [['name', 'اسم المادة', 'text!'], ['color', 'اللون', 'color']] },
   own: { name: 'قسم', fields: [['name', 'اسم القسم', 'text!'], ['color', 'اللون', 'color'], ['sticker', 'الستيكر', 'sticker']] }
 };
 const STICKERS = [...Array(38).keys(), ...Array.from({ length: 101 }, (_, i) => i + 89), ...Array.from({ length: 51 }, (_, i) => i + 38)].map(i => i + 1); // colour first, line drawings last
-const PREFIX = { tasks: 'task', goals: 'goal', exams: 'exam', events: 'event', nights: 'night', projects: 'project', notes: 'note', sections: 'course' };
+const PREFIX = { tasks: 'task', goals: 'goal', exams: 'exam', events: 'event', nights: 'night', projects: 'project', notes: 'note', finals: 'final', sections: 'course' };
 function field(f, v) {
   if (Array.isArray(f[0])) return `<div class="two">${f.map(g => field(g, v)).join('')}</div>`;
   const [k, label, type, extra] = f, val = v[k] ?? '', wrap = b => `<label class="f"><span>${label}</span>${b}</label>`, group = b => `<div class="f" role="group" aria-label="${label}"><span>${label}</span><div class="choose">${b}</div><input type="hidden" name="${k}" value="${x(val)}"></div>`;
@@ -1237,7 +1246,7 @@ function submitForm(form) {
 function blank(listName, d) {
   const sectionId = d.section || null, date = d.day || today();
   return { tasks: { title: '', sectionId, date: d.day || null, week: d.week || sunday(date), done: false, doneAt: null }, goals: { title: '', date, done: false, doneAt: null }, exams: { type: 'exam', title: '', sectionId, date: d.day || '', start: null, end: null }, events: { title: '', sectionId, date, endDate: null, start: null, end: null },
-    nights: { date, target: '', projectId: null, hours: null, done: false, doneAt: null }, projects: { name: '', goalHours: null, extraHours: 0 }, notes: { summary: '', text: '', sectionId },
+    nights: { date, target: '', projectId: null, hours: null, done: false, doneAt: null }, projects: { name: '', goalHours: null, extraHours: 0 }, notes: { summary: '', text: '', sectionId }, finals: { title: '', detail: '', sectionId, done: false, doneAt: null },
     sections: { name: '', kind: d.own ? 'own' : 'course', ...(d.own && { sticker: 12 }), color: Object.keys(COLORS).find(c => c !== 'navy' && !state.sections.some(s => s.color === c)) || 'sand', archived: false } }[listName];
 }
 
@@ -1317,7 +1326,7 @@ const actions = {
     if (item.kind === 'own') { $('sheet').close(); remove('sections', item.id); location.hash = 'more'; return; }
     if (listName === 'sections' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ احذفيها'; const e = $('sheet').querySelector('.err'); e.hidden = false; e.textContent = 'مهامها وملاحظاتها واختباراتها تبقى، بس بدون مادة. إذا تبين تخفينها بس، اختاري أرشفة.'; return; }
     $('sheet').close();
-    if (listName === 'sections') { mutate(d => { d.sections = d.sections.filter(s => s.id !== item.id); for (const l of ['tasks', 'exams', 'events', 'notes']) for (const i of d[l]) if (i.sectionId === item.id) i.sectionId = null; }); location.hash = 'courses'; toast('انحذفت المادة'); return; }
+    if (listName === 'sections') { mutate(d => { d.sections = d.sections.filter(s => s.id !== item.id); for (const l of ['tasks', 'exams', 'events', 'notes', 'finals']) for (const i of d[l]) if (i.sectionId === item.id) i.sectionId = null; }); location.hash = 'courses'; toast('انحذفت المادة'); return; }
     if (listName === 'projects') { // its nights keep their projectId, so undo restores the hours too
       remove('projects', item.id); return; }
     remove(listName, item.id);

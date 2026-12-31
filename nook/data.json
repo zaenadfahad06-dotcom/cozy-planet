@@ -585,5 +585,142 @@
   "2026-12": "جمادى الآخرة ورجب ١٤٤٨",
   "2027-01": "رجب وشعبان ١٤٤٨"
  },
- "monthNotes": {}
+ "monthNotes": {},
+ "finals": [
+  {
+   "id": "final-cvt181-internal-forces",
+   "title": "Internal Forces (1+2)",
+   "detail": "حليتي الـ 7 مسائل كلها، 30 ديسمبر",
+   "sectionId": "cvt181",
+   "done": true,
+   "doneAt": "2026-12-30T14:13:59.000Z",
+   "createdAt": "2026-12-31T15:00:00.000Z"
+  },
+  {
+   "id": "final-cvt181-moi",
+   "title": "Moment of Inertia",
+   "detail": "درس كويز الاثنين 4 يناير",
+   "sectionId": "cvt181",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:01.000Z"
+  },
+  {
+   "id": "final-cvt181-bending",
+   "title": "Bending Stress (1+2)",
+   "detail": "",
+   "sectionId": "cvt181",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:02.000Z"
+  },
+  {
+   "id": "final-cvt181-shear",
+   "title": "Transverse Shear",
+   "detail": "للحين ما انشرح بالكلاس",
+   "sectionId": "cvt181",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:03.000Z"
+  },
+  {
+   "id": "final-cvt105-vc-done",
+   "title": "Vertical Curves: الشرح والمسائل المحلولة",
+   "detail": "",
+   "sectionId": "cvt105",
+   "done": true,
+   "doneAt": "2026-12-29T07:41:00.000Z",
+   "createdAt": "2026-12-31T15:00:04.000Z"
+  },
+  {
+   "id": "final-cvt105-vc-left",
+   "title": "Vertical Curves: 4 مسائل باقية",
+   "detail": "Part B Practice 2 و 4 و 5، و Class Exercise 5",
+   "sectionId": "cvt105",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:05.000Z"
+  },
+  {
+   "id": "final-cvt105-area-done",
+   "title": "Area Estimates: Problems 1 و 2 و 3",
+   "detail": "29 ديسمبر",
+   "sectionId": "cvt105",
+   "done": true,
+   "doneAt": "2026-12-29T17:27:51.000Z",
+   "createdAt": "2026-12-31T15:00:06.000Z"
+  },
+  {
+   "id": "final-cvt105-area-p4",
+   "title": "Area Estimates: Problem 4",
+   "detail": "قلتي نحلها وقت مراجعة الفاينل",
+   "sectionId": "cvt105",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:07.000Z"
+  },
+  {
+   "id": "final-cvt105-volume-done",
+   "title": "Volume Estimates: Problems 1 و 2",
+   "detail": "29 ديسمبر",
+   "sectionId": "cvt105",
+   "done": true,
+   "doneAt": "2026-12-29T18:08:03.000Z",
+   "createdAt": "2026-12-31T15:00:08.000Z"
+  },
+  {
+   "id": "final-cvt105-volume-left",
+   "title": "Volume Estimates: Problems 3 و 4 و 5",
+   "detail": "",
+   "sectionId": "cvt105",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:09.000Z"
+  },
+  {
+   "id": "final-cnet276-bid-financial",
+   "title": "Bidding Procedures: Financial Assessment",
+   "detail": "",
+   "sectionId": "cnet276",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:10.000Z"
+  },
+  {
+   "id": "final-cnet276-bid-criteria",
+   "title": "Bidding Procedures: Multi-Level Criteria",
+   "detail": "",
+   "sectionId": "cnet276",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:11.000Z"
+  },
+  {
+   "id": "final-cnet276-risk",
+   "title": "Risk Management and Mitigation Strategy",
+   "detail": "",
+   "sectionId": "cnet276",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:12.000Z"
+  },
+  {
+   "id": "final-cnet276-safety",
+   "title": "Construction Safety",
+   "detail": "",
+   "sectionId": "cnet276",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:13.000Z"
+  },
+  {
+   "id": "final-cnet276-ethics",
+   "title": "Ethics, Diversity",
+   "detail": "",
+   "sectionId": "cnet276",
+   "done": false,
+   "doneAt": null,
+   "createdAt": "2026-12-31T15:00:14.000Z"
+  }
+ ]
 }

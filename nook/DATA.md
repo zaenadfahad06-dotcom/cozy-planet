@@ -11,7 +11,7 @@ button (GitHub Pages can take a minute or two to publish a push).
 "NOOK: DATA FORMAT" at the top of the script in `nook/index.html`. In short:
 
 - Lists, each an array of items with a stable, unique `id` (never change or reuse an id):
-  `sections`, `tasks`, `goals`, `exams`, `events`, `projects`, `nights`, `notes`.
+  `sections`, `tasks`, `goals`, `exams`, `events`, `projects`, `nights`, `notes`, `finals`.
 - Text maps: `hijri` (`"YYYY-MM-DD": text`), `hijriMonth` and `monthNotes` (`"YYYY-MM": text`).
 - Dates are `YYYY-MM-DD` in Asia/Kuwait, times `HH:MM` (24 hour), timestamps ISO
   (`2026-12-31T10:00:00.000Z`).
@@ -23,6 +23,9 @@ button (GitHub Pages can take a minute or two to publish a push).
 - **Add a task:** append to `tasks` an object with every field:
   `{ "id", "title", "sectionId", "week", "date", "start", "end", "done": false, "doneAt": null, "createdAt" }`.
   `sectionId` is a section id (`cvt181`, `cvt105`, `cnet276`, `aret124`, `astro-acm`, `astro-own`, `side`, or one she added) or `null`.
+- **Final exam material:** each course page has a "الفاينل" tab listing its `finals` items in
+  `createdAt` order: `{ "id", "title", "detail", "sectionId", "done", "doneAt", "createdAt" }`.
+  `detail` is one short line or `""`. Tick one the same way as a task.
 - **Tick a task, goal or night:** set `"done": true` and `"doneAt"` to the time.
 - **Untick:** `"done": false`, `"doneAt": null`.
 - **Delete:** remove the item from its list.
