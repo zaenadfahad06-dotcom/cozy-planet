@@ -600,7 +600,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = 'blank-1';
+const BUILD = 'blank-2';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -900,7 +900,7 @@ const nearest = (l, withName) => { // the one highlighted line
 };
 const HOUR = 60; // one minute is one pixel tall
 const mins = t => +t.slice(0, 2) * 60 + +t.slice(3), clockOf = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-const span = i => i.end && i.end > i.start ? mins(i.end) - mins(i.start) : HOUR;
+const span = i => i.end && i.end !== i.start ? (mins(i.end) - mins(i.start) + 1440) % 1440 : HOUR; // ends after midnight: shown up to midnight
 const onHours = (i, day) => timed(i) && i.date === day; // a longer event has its hour on its first day only
 function hoursOf(day) { // the day hour by hour, like a calendar
   const items = [...agendaOn(day).filter(i => onHours(i, day)), ...state.tasks.filter(t => onHours(t, day)).map(t => ({ ...t, list: 'tasks' }))]
@@ -1231,7 +1231,7 @@ function submitForm(form) {
   for (const k of ['hours', 'goalHours', 'total']) if (k in v) { const s = latin(v[k]); v[k] = s === '' ? null : Number(s); if (v[k] !== null && !(v[k] >= 0)) return fail('الساعات لازم تكون رقم'); }
   for (const k of ['sectionId', 'projectId', 'start', 'end', 'endDate', 'date']) if (k in v && !v[k]) v[k] = null;
   if (v.endDate && v.endDate <= v.date) { if (v.endDate < v.date) return fail('آخر يوم لازم يكون بعد أول يوم'); v.endDate = null; }
-  if (v.start && v.end && v.end <= v.start && !v.endDate) return fail('وقت النهاية لازم يكون بعد البداية');
+  if (v.start && v.end && v.end === v.start && !v.endDate) return fail('وقت النهاية لازم يكون غير البداية'); // an end before the start means the next day
   if (v.end && !v.start) return fail('حطي وقت البداية بعد');
   if (listName === 'tasks' && v.start && !v.date) return fail('اختاري يوم للمهمة عشان ينحط لها وقت');
   if (listName === 'tasks' && v.date) v.week = sunday(v.date);
