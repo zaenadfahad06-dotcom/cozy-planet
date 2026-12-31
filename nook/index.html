@@ -594,7 +594,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = '2026-12-31d';
+const BUILD = '2026-12-31e';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -1059,7 +1059,7 @@ function paint() {
   v.classList.toggle('wide', name === 'month' || name === 'more');
   $('fab').hidden = !plus;
   if (plus) $('fab').setAttribute('aria-label', plus.own ? 'إضافة قسم' : plus.kinds.length > 1 ? 'إضافة' : 'إضافة ' + PLUS[plus.kinds[0]]);
-  const spotOn = { home: 'home', today: 'today', day: 'today', month: 'month', courses: 'courses' }[name] || (name === 'course' && (section(arg)?.kind ?? 'course') === 'course' ? 'courses' : 'more');
+  const spotOn = { home: 'home', today: 'today', day: 'today', week: 'week', month: 'month' }[name] || 'more'; // the courses now open from المزيد
   for (const a of $('dock').children) a.hash === '#' + spotOn ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   for (const id in keep) if ($(id)) $(id).value = keep[id];
   open.forEach(id => { if ($(id)) $(id).open = true; });
@@ -1085,7 +1085,7 @@ const DOORS = [ // [page, name, sticker, light colour, deeper colour]
   ['courses', 'المواد', 153, '#E8F3FB', '#BBDAEF'], ['notes', 'الملاحظات', 126, '#EBF4E2', '#BFD7A9'], ['side', 'أشياء جانبية', 26, '#FCEEF3', '#F0C5D4']];
 const HOLD = '<div class="ask2"><button class="btn red" data-act="unown">حذف</button><button class="btn soft" data-act="unhold">إلغاء</button></div>';
 const STARS = Array.from({ length: 26 }, (_, i) => { const r = k => { const v = Math.sin(i * 91.7 + k * 47.3) * 9999; return v - Math.floor(v); }, s = (1.2 + r(4) * 1.8).toFixed(1); return `<i style="left:${(r(1) * 68).toFixed(1)}%;top:${(8 + r(2) * 84).toFixed(1)}%;width:${s}px;height:${s}px;opacity:${(.35 + r(3) * .6).toFixed(2)}"></i>`; }).join('');
-$('dock').innerHTML = ['home', 'today', 'month', 'courses'].map(k => { const d = DOORS.find(d => d[0] === k); return `<a href="#${k}" data-act="door">${pic(d[2])}<span>${d[1]}</span></a>`; }).join('') + '<a href="#more" data-act="door"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>المزيد</span></a>';
+$('dock').innerHTML = ['home', 'today', 'week', 'month'].map(k => { const d = DOORS.find(d => d[0] === k); return `<a href="#${k}" data-act="door">${pic(d[2])}<span>${d[1]}</span></a>`; }).join('') + '<a href="#more" data-act="door"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>المزيد</span></a>';
 async function enterNight(door) { // the card grows until its night fills the screen
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || !door.animate) return;
   const r = door.getBoundingClientRect(), p = document.createElement('div'); p.className = 'portal';
