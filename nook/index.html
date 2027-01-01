@@ -601,7 +601,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = '2027-01-01-notes';
+const BUILD = '2027-01-01-notes2';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -1293,7 +1293,7 @@ const actions = {
     const t = $('qnote'), all = t.value.trim(); if (!all) return t.focus();
     const first = all.split('\n')[0].trim(), long = first.length > 60, now = new Date().toISOString();
     t.value = ''; localStorage.removeItem(QNOTE);
-    add('notes', { id: uid('note'), summary: long ? first.slice(0, 60) + '…' : first, text: all.includes('\n') || long ? all : '', sectionId: null, createdAt: now, updatedAt: now });
+    add('notes', { id: uid('note'), summary: long ? first.slice(0, 60) + '…' : first, text: long ? all : all.split('\n').slice(1).join('\n').trim(), sectionId: null, createdAt: now, updatedAt: now });
     toast('انحفظت الملاحظة');
   },
   add1(b) { const from = b.dataset.what === 'note' ? { kinds: ['notes'] } : { kinds: ['tasks', 'goals', 'events', 'exams'], day: today() }; openForm(from.kinds[0], blank(from.kinds[0], from), true, '', from); },
