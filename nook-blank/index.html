@@ -601,7 +601,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = 'blank-4';
+const BUILD = 'blank-5';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -896,7 +896,7 @@ const tabOpen = {}; // which tab is open on each page
 const tabs = (page, items, color) => `<nav class="tabs" ${css(color)} aria-label="أقسام الصفحة">${items.map(([v, name, n]) => `<button data-act="tab" data-page="${x(page)}" data-v="${v}" class="${tabOpen[page] === v ? 'on' : ''}" aria-pressed="${tabOpen[page] === v}">${name}${n ? ` <small>${ar(n)}</small>` : ''}</button>`).join('')}</nav>`;
 const PLUS = { tasks: 'مهمة', notes: 'ملاحظة', finals: 'موضوع فاينل', sections: 'مادة', exams: 'اختبار', events: 'موعد', goals: 'هدف' };
 let plus = null; // what the one add button adds on this page: { kinds, day, week, section }
-const goalRows = day => order(state.goals.filter(g => g.date === day)).map(i => `<li class="${rowClass(i)}">${tick('goals', i, i.title)}<button class="body" data-act="edit" data-list="goals" data-id="${x(i.id)}"><span class="t" dir="auto">${x(i.title)}</span></button></li>`);
+const goalRows = (day, open) => order(state.goals.filter(g => g.date === day && !(open && g.done))).map(i => `<li class="${rowClass(i)}">${tick('goals', i, i.title)}<button class="body" data-act="edit" data-list="goals" data-id="${x(i.id)}"><span class="t" dir="auto">${x(i.title)}</span></button></li>`);
 const nearest = (l, withName) => { // the one highlighted line
   const next = l.filter(e => !isOver(e) && !section(e.sectionId)?.archived).sort(byTime), e = next.find(e => e.type !== 'deadline') || next[0];
   return e ? `<button class="count" ${css(colorOf(e.sectionId))} data-act="edit" data-list="exams" data-id="${x(e.id)}"><span><small>${e.type === 'deadline' ? 'التسليم القادم' : 'الاختبار القادم'}</small><strong><bdi>${x([withName && section(e.sectionId)?.name, e.title].filter(Boolean).join(' '))}</bdi></strong><small>${longDate(e.date)}${e.start ? '، ' + time(e.start) : ''}</small></span><b>${left(e.date)}</b></button>` : '';
@@ -947,7 +947,7 @@ function todoPanels(id, title = 'مهام باقية', sticker = 31) {
 const pages = {
   home() {
     const t = today(), s = SAYINGS[Math.floor(utc(t) / 864e5) % SAYINGS.length], notes = newest(state.notes);
-    const rows = [...agendaOn(t).map(i => agendaRow(i)), ...goalRows(t), ...order(tasksOn(t)).map(k => taskRow(k))];
+    const rows = [...agendaOn(t).filter(i => !i.done).map(i => agendaRow(i)), ...goalRows(t, 1), ...order(tasksOn(t).filter(k => !k.done)).map(k => taskRow(k))]; // done items leave this card only
     plus = null;
     return `<div class="head homehead"><div><h1>${DAY_AR[dow(t)]}</h1><p class="sub">${dayMonth(t)} ${ar(t.slice(0, 4))}</p>${hijri('hijri', t, 'الهجري:')}</div>${pic(3)}${pic(24).replace('<img', '<img class="st" style="inset-inline-end:132px;top:4px"')}</div>
       ${s ? `<p class="quote">«${x(s.text)}»<small>${x(s.speaker)}، ${ar(x(s.source))}</small></p>` : ''}
