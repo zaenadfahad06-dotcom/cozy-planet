@@ -601,7 +601,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = 'blank-5';
+const BUILD = 'blank-6';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -922,7 +922,7 @@ function hoursOf(day) { // the day hour by hour, like a calendar
     ${day === today() ? `<div class="nowline" style="top:${mins(clock()) - from * 60}px"></div>` : ''}<div class="lane">${items.map(block).join('')}</div></div>`;
 }
 function dayParts(day) { // what has no hour on top, the hours under it
-  const g = goalRows(day), a = agendaOn(day), t = order(tasksOn(day)), any = tasksOn(day).length; // everything on top, timed ones also in the hours
+  const g = goalRows(day, 1), a = agendaOn(day).filter(i => !i.done), t = order(tasksOn(day).filter(i => !i.done)), any = tasksOn(day).length; // everything not done on top (done ones stay in their own place), timed ones also in the hours
   return `<div class="inside untimed" id="untimed">${a.length ? sec('المواعيد', `<ul>${a.map(i => agendaRow(i)).join('')}</ul>`) : ''}${g.length ? sec('الأهداف', `<ul>${g.join('')}</ul>`) : ''}${sec('المهام', list(t.map(i => taskRow(i, { drag: 1 })), 'ما في مهام لي الحين.'))}</div>
     <div class="inside" style="margin-top:16px">${sec('الساعات', (any ? '<p class="hint">امسكي المهمة شوي واسحبيها على الوقت اللي تبينه.</p>' : '') + hoursOf(day))}</div>`;
 }
