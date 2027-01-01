@@ -64,8 +64,8 @@
    "id": "task-1231-moi",
    "createdAt": "2026-12-31T10:34:00.000Z",
    "date": "2026-12-31",
-   "done": false,
-   "doneAt": null,
+   "done": true,
+   "doneAt": "2027-01-01T23:15:00.000Z",
    "end": null,
    "sectionId": "cvt181",
    "start": null,
@@ -75,13 +75,13 @@
   {
    "id": "task-1231-bending",
    "createdAt": "2026-12-31T10:34:01.000Z",
-   "date": "2026-12-31",
+   "date": "2027-01-02",
    "done": false,
    "doneAt": null,
    "end": null,
    "sectionId": "cvt181",
    "start": null,
-   "title": "Bending Stress (إذا ما خلص، ينتقل للجمعة)",
+   "title": "Bending Stress",
    "week": "2026-12-27"
   },
   {
