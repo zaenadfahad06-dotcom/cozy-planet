@@ -167,6 +167,7 @@ textarea{width:100%;border:0;background:var(--field);border-radius:11px;padding:
 .note b{font-weight:600;display:block;text-align:right;overflow-wrap:anywhere}
 .note p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
 .note .meta{margin-top:4px}
+.qnote{display:grid;gap:8px;margin-top:12px}.qnote textarea{min-height:96px}.qnote .btn{justify-self:start}
 .filters{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
 .filters button{flex:none;min-height:42px;padding:0 14px;border-radius:21px;background:var(--panel);font-size:14px}
 .filters .on{background:var(--leaf);color:var(--leaf-ink)}
@@ -600,7 +601,7 @@ function saveOverFile(data) {
 }
 /* Page updates: BUILD must match "build" in version.json. When version.json says newer, the page reloads once
    to pick up the new code (an iPhone home-screen app otherwise keeps running the old page). Change both together. */
-const BUILD = 'blank-2';
+const BUILD = 'blank-3';
 async function checkBuild() {
   if (!navigator.onLine || pending > 0) return;
   try {
@@ -766,6 +767,8 @@ const PHRASE = {
 const $ = id => document.getElementById(id);
 const x = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const ar = v => String(v).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
+const QNOTE = 'nookb-qnote'; // what she is typing in the home note box, kept if the page redraws
+document.addEventListener('input', e => { if (e.target.id === 'qnote') localStorage.setItem(QNOTE, e.target.value); });
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const utc = s => new Date(s + 'T00:00:00Z');
 const addDays = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -950,7 +953,7 @@ const pages = {
       ${s ? `<p class="quote">«${x(s.text)}»<small>${x(s.speaker)}، ${ar(x(s.source))}</small></p>` : ''}
       <section class="card">${pic(29).replace('<img', '<img class="orbit"')}<header><h2>مهام اليوم</h2>${add1('day', 'إضافة مهمة')}</header>${list(rows, 'ما في مهام لي الحين.')}<a class="all" href="#today">كل المهام</a></section>
       ${[nearest(state.exams.filter(e => e.type !== 'deadline'), true), nearest(state.exams.filter(e => e.type === 'deadline'), true)].join('').replaceAll('class="count"', 'class="count homecount"')}
-      <section class="card"><header><h2>آخر الملاحظات</h2>${add1('note', 'إضافة ملاحظة')}</header>${list(notes.slice(0, 3).map(n => noteRow(n)), 'ما في ملاحظات لي الحين.')}${notes.length > 3 ? '<a class="all" href="#notes">كل الملاحظات</a>' : ''}</section>`;
+      <section class="card"><header><h2>آخر الملاحظات</h2>${add1('note', 'إضافة ملاحظة')}</header>${list(notes.slice(0, 3).map(n => noteRow(n, true)), 'ما في ملاحظات لي الحين.')}${notes.length > 3 ? '<a class="all" href="#notes">كل الملاحظات</a>' : ''}<div class="qnote"><textarea id="qnote" dir="auto" placeholder="اكتبي ملاحظتج هني…" aria-label="ملاحظة جديدة">${x(localStorage.getItem(QNOTE) || '')}</textarea><button class="btn" data-act="qnote">حفظ الملاحظة</button></div></section>`;
   },
   more() {
     plus = { kinds: ['sections'], own: true };
@@ -1284,6 +1287,13 @@ const actions = {
     trail.unshift({ to: up, y: 0 }); spot = 1; location.hash = up;
   },
   ahead() { if (trail[spot + 1]) location.hash = trail[spot + 1].to; },
+  qnote() { // a whole note written straight in the home card; its first line is the title
+    const t = $('qnote'), all = t.value.trim(); if (!all) return t.focus();
+    const first = all.split('\n')[0].trim(), long = first.length > 60, now = new Date().toISOString();
+    t.value = ''; localStorage.removeItem(QNOTE);
+    add('notes', { id: uid('note'), summary: long ? first.slice(0, 60) + '…' : first, text: all.includes('\n') || long ? all : '', sectionId: null, createdAt: now, updatedAt: now });
+    toast('انحفظت الملاحظة');
+  },
   add1(b) { const from = b.dataset.what === 'note' ? { kinds: ['notes'] } : { kinds: ['tasks', 'goals', 'events', 'exams'], day: today() }; openForm(from.kinds[0], blank(from.kinds[0], from), true, '', from); },
   swapsection(b) { const f = b.closest('.f'); f.querySelector('.goto').remove(); f.querySelector('select').hidden = false; },
   gopage(b) { // what she typed is saved first
