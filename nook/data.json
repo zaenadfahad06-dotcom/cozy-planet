@@ -626,8 +626,8 @@
    "title": "Moment of Inertia",
    "detail": "درس كويز الاثنين 4 يناير",
    "sectionId": "cvt181",
-   "done": false,
-   "doneAt": null,
+   "done": true,
+   "doneAt": "2027-01-01T23:15:00.000Z",
    "createdAt": "2026-12-31T15:00:01.000Z"
   },
   {
